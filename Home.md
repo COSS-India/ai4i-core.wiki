@@ -505,8 +505,12 @@ AI4I-Core-microservices/
 5. Submit a pull request
 
 ## Demo video
+
 AI4I-Orchestrate V0.2
 https://www.youtube.com/watch?v=imGN0sT_YoE
+
+## Test Cases
+https://drive.google.com/drive/folders/1RKDyEHJge8RqfbtlXDQ4Mqok2Y_Nfkbc?usp=share_link
 
 ## 📄 License
 
