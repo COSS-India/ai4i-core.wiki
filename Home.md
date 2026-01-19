@@ -4,7 +4,7 @@ A comprehensive microservices platform built with FastAPI, following the AI4I-Co
 
 ## 🏗️ Architecture Overview
 
-The platform consists of 10 microservices, 1 frontend application, and 5 infrastructure components:
+The platform consists of 11 microservices, 1 frontend application, and 5 infrastructure components:
 
 ### Microservices
 - **API Gateway Service** (Port 8080) - Central entry point with routing, rate limiting, and authentication
@@ -17,6 +17,7 @@ The platform consists of 10 microservices, 1 frontend application, and 5 infrast
 - **ASR Service** (Port 8087) - Speech-to-Text with 22+ Indian languages
 - **TTS Service** (Port 8088) - Text-to-Speech with multiple voice options
 - **NMT Service** (Port 8089) - Neural Machine Translation for Indian languages
+- **Model Management Service** (Port 8094) - Centralized model registry and version management
 
 ### Frontend
 - **Simple UI Frontend** (Port 3000) - Web interface for testing AI services
@@ -75,6 +76,7 @@ Once running, access the services at:
 - **ASR Service**: http://localhost:8087
 - **TTS Service**: http://localhost:8088
 - **NMT Service**: http://localhost:8089
+- **Model Management Service**: http://localhost:8094
 - **Simple UI**: http://localhost:3000
 - **Streamlit Dashboard**: http://localhost:8501
 
@@ -82,6 +84,7 @@ Once running, access the services at:
 - **ASR Service**: http://localhost:8087/docs
 - **TTS Service**: http://localhost:8088/docs
 - **NMT Service**: http://localhost:8089/docs
+- **Model Management Service**: http://localhost:8094/docs
 - **API Gateway**: http://localhost:8080/docs
 
 ### Infrastructure
@@ -147,6 +150,42 @@ Once running, access the services at:
 - `GET /api/v1/nmt/health` - Health check
 
 **Supported Language Pairs**: 400+ combinations including English↔Hindi, English↔Tamil, Hindi↔Tamil, and more
+
+### Model Management Service
+**Port**: 8094
+
+**Capabilities**:
+- Centralized model registry and catalog management
+- Model versioning with status management (ACTIVE/DEPRECATED)
+- Service-to-model version association
+- Configurable active version limits per model
+- Model metadata management (task types, languages, domains, benchmarks)
+- Service lifecycle management
+- Redis caching for improved performance
+- RESTful API endpoints for frontend integration
+
+**Endpoints**:
+- `GET /models` - List all models with filtering (task type, model name, include deprecated)
+- `GET /models/{model_id}` - Get model details by ID (with optional version)
+- `POST /models` - Create a new model version
+- `PATCH /models` - Update model metadata or version status
+- `POST /services/admin/create/model` - Admin endpoint for model creation
+- `PATCH /services/admin/update/model` - Admin endpoint for model updates
+- `POST /services/details/view_model` - View model details
+- `GET /services/details/list_models` - List models with filters
+- `GET /services/details/list_services` - List all services
+- `POST /services/details/view_service` - View service details
+- `GET /health` - Health check
+
+**Key Features**:
+- **Model Versioning**: Support for multiple versions per model with independent status management
+- **Version Status**: ACTIVE versions are available for use, DEPRECATED versions are archived
+- **Active Version Limits**: Configurable maximum active versions per model (default: 5)
+- **Service Management**: Associate services with specific model versions
+- **Task Type Support**: Filter and manage models by task type (ASR, TTS, NMT, etc.)
+- **Metadata Tracking**: Comprehensive model information including languages, domains, benchmarks, and inference endpoints
+
+**Technology Stack**: FastAPI, PostgreSQL, Redis, SQLAlchemy
 
 ### Simple UI Frontend
 **Port**: 3000
