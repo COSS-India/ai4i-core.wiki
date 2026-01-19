@@ -94,6 +94,108 @@ Once running, access the services at:
 - **Elasticsearch**: http://localhost:9200
 - **Kafka**: localhost:9092
 
+Below is your content **cleanly formatted using `##` / `###` Markdown headers**, ready to paste into **GitHub Wiki / README / Confluence (Markdown)**.
+It will render properly in **GitHub preview**.
+
+
+## Auth Service
+
+**Port:** `8081`
+
+## Capabilities
+
+### User Authentication (JWT)
+
+* Email/password registration and login
+* Secure password hashing and strength validation
+* Short-lived access tokens and refresh tokens
+
+### Session Management
+
+* Persistent `user_sessions` table in PostgreSQL
+* Session creation on login (device info, IP, user agent)
+* Session validation and refresh with expiry checks
+* Logout from a single session or all sessions
+* Session cleanup and invalidation on password change
+
+### RBAC (Role-Based Access Control)
+
+* Central role and permission model
+  (`roles`, `permissions`, `user_roles`, `role_permissions`)
+* Role assignment and removal per user
+* Permission lookup for users (consumed by gateway and services)
+
+### API Key Management
+
+* Create, list, update, and deactivate API keys
+* Per-key permissions and expiry
+* API key validation endpoint used by gateway and services
+
+### OAuth2 (Social Login)
+
+* Support for external providers (e.g., Google; extensible to others)
+* Authorization and callback flow to create or log in users
+* Session creation and JWT issuance after successful OAuth login
+
+### Service Integration
+
+* Token and API key validation endpoints for API Gateway
+* Status endpoint advertising service capabilities (observability)
+
+### Endpoints
+### Core Authentication
+
+* `GET /api/v1/auth/status` – Returns service status and supported features.
+* `POST /api/v1/auth/register` – Register a new user using email, username, password, and profile info.
+* `POST /api/v1/auth/login` – Email/password login; returns access token, refresh token, and expiry.
+* `POST /api/v1/auth/refresh` – Issue a new access token using a valid refresh token after session validation.
+* `POST /api/v1/auth/logout` – Logout a specific session using refresh token or all sessions if none provided.
+* `GET/POST /api/v1/auth/validate` – Validate access token and return user details, roles, and permissions.
+* `POST /api/v1/auth/validate-api-key` – Validate API key and return associated user, permissions, and key status.
+
+### User Self-Service
+
+* `GET /api/v1/auth/me` – Fetch current user profile and assigned roles.
+* `PUT /api/v1/auth/me` – Update current user profile fields (name, language, timezone).
+* `POST /api/v1/auth/change-password` – Change password and invalidate all other active sessions.
+* `POST /api/v1/auth/request-password-reset` – Initiate password reset flow (email-based stub).
+* `POST /api/v1/auth/reset-password` – Reset password using a reset token (placeholder).
+
+### API Key Management
+
+* `POST /api/v1/auth/api-keys` – Create a new API key with permissions, expiry, and active flag.
+* `GET /api/v1/auth/api-keys` – List API keys for the current user.
+* `GET /api/v1/auth/api-keys/all (Admin)` – List all API keys across users.
+* `DELETE /api/v1/auth/api-keys/{key_id}` – Soft-deactivate an API key.
+* `PATCH /api/v1/auth/api-keys/{key_id} (Admin)` – Update API key name, permissions, status, or expiry.
+
+### RBAC / Admin
+
+* `POST /api/v1/auth/roles/assign` – Assign a role to a user.
+* `POST /api/v1/auth/roles/remove` – Remove a role from a user.
+* `GET /api/v1/auth/roles/user/{user_id}` – Retrieve roles assigned to a specific user.
+* `GET /api/v1/auth/roles/list` – List all available roles.
+* `GET /api/v1/auth/users/{user_id} (Admin)` – Get detailed information for a specific user.
+* `GET /api/v1/auth/users (Admin)` – List users with summary information.
+* `GET /api/v1/auth/permissions (Admin)` – List detailed permission objects
+* `GET /api/v1/auth/permission/list` – List permission names for role assignment.
+
+### OAuth2
+
+* `GET /api/v1/auth/oauth2/providers` – List configured OAuth2 providers and authorization URLs.
+* `GET /api/v1/auth/oauth2/google/authorize` – Start Google OAuth2 login flow.
+* `GET /api/v1/auth/oauth2/google/callback` – Handle Google OAuth2 callback, create/login user, issue JWT, and redirect.
+
+## Key Features (Summary)
+
+* JWT and Refresh Tokens for secure, stateless access with controlled expiry.
+* Database-backed session management tracking devices, IPs, user agents, and expiration.
+* Fine-grained RBAC enforced consistently across all services.
+* Complete API Key lifecycle management with per-key permissions and expiry.
+* OAuth2-based SSO support alongside traditional authentication.
+* Centralized validation endpoints enabling API Gateway and microservices to rely on a single source of truth.
+
+
 ## 🤖 AI/ML Services
 
 ### ASR Service (Automatic Speech Recognition)
