@@ -76,7 +76,6 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 ✅ **Distributed Tracing**: Full request flow with Jaeger integration  
 ✅ **Centralized Logging**: OpenSearch with log aggregation via Fluent Bit  
 ✅ **Real-time Metrics**: InfluxDB for time-series data  
-✅ **Custom Dashboards**: Streamlit and frontend dashboards  
 ✅ **Alerting**: Prometheus/Alertmanager with configurable rules  
 ✅ **Health Checks**: Automated monitoring across all services  
 ✅ **Observability Dashboards**: Admin UI for logs and traces  
