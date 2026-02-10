@@ -1,5 +1,7 @@
 # AI4I-Core Microservices Platform
 
+**Latest Release**: [v0.4](https://github.com/COSS-India/ai4i-core/releases/tag/v0.4) | [What's New](#-whats-new-in-v04) | Last Updated: February 14, 2026
+
 A comprehensive microservices platform built with FastAPI, following the AI4I-Core Platform's Frontend-Backend Communication Flow pattern. This platform implements a 6-step communication process with enterprise-grade API services and capabilities.
 
 ## 🏗️ Architecture Overview
@@ -36,6 +38,93 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * **Jaeger** (Port 16686) - Distributed tracing UI for request flow visualization
 * **Fluent Bit** - Log collection and processing from Docker containers
 
+---
+
+## 🎯 Platform Capabilities (v0.4)
+
+### Enterprise Features
+
+✅ **Multi-Tenancy**: Complete tenant isolation and management with user scoping  
+✅ **A/B Testing**: Experiment with model variants using live traffic splits  
+✅ **Real-Time Observability**: Logs and traces dashboards with RBAC and tenant filtering  
+✅ **Proactive Alerting**: Configurable alerts for application and infrastructure with multi-channel delivery  
+✅ **OAuth2/SSO**: Google OAuth integration with extensible provider support  
+✅ **Anonymous Access**: Try-before-login with rate limiting and upgrade prompts  
+✅ **Model Management**: Centralized registry with versioning, A/B testing, and service lifecycle  
+
+### Security & Access Control
+
+✅ JWT-based authentication with access and refresh tokens  
+✅ Role-Based Access Control (RBAC) with Casbin  
+✅ API key management with granular permissions and encryption  
+✅ Session management with device tracking and IP logging  
+✅ OAuth2 provider integration (Google, extensible)  
+✅ Tenant-based access isolation  
+✅ Anonymous user support with rate limiting  
+
+### AI/ML Capabilities
+
+✅ **Speech-to-Text (ASR)**: 22+ Indian languages with real-time streaming  
+✅ **Text-to-Speech (TTS)**: Multiple voice options with audio format support  
+✅ **Neural Machine Translation (NMT)**: 400+ language pairs for Indian languages  
+✅ **Model Versioning**: Active/deprecated status management  
+✅ **A/B Testing**: Traffic splitting for model experimentation  
+✅ **Service Management**: Centralized service registry and lifecycle  
+
+### Monitoring & Operations
+
+✅ **Distributed Tracing**: Full request flow with Jaeger integration  
+✅ **Centralized Logging**: OpenSearch with log aggregation via Fluent Bit  
+✅ **Real-time Metrics**: InfluxDB for time-series data  
+✅ **Custom Dashboards**: Streamlit and frontend dashboards  
+✅ **Alerting**: Prometheus/Alertmanager with configurable rules  
+✅ **Health Checks**: Automated monitoring across all services  
+✅ **Observability Dashboards**: Admin UI for logs and traces  
+
+### Developer Experience
+
+✅ API documentation with Swagger/OpenAPI  
+✅ WebSocket support for real-time streaming  
+✅ RESTful API design  
+✅ Docker Compose for local development  
+✅ Hot-reloading in development mode  
+✅ Comprehensive test suites  
+✅ Management scripts for operations  
+
+---
+
+## 🔄 What's New in v0.4
+
+### Major Features
+
+1. ✨ **Multi-Tenancy Architecture** - Complete tenant isolation with user and service management
+2. 🧪 **A/B Testing for Models** - Experiment with live traffic and data-driven rollouts
+3. 📊 **Observability Dashboards** - Real-time logs and traces with admin UI
+4. 🔔 **Enhanced Alerting** - Configurable alerts with Prometheus integration
+5. 🔐 **Google OAuth** - Social login with SSO support
+6. 👤 **Anonymous Access** - Try-before-login for select services
+
+### Enhancements
+
+- 🔑 Enhanced API key management with encryption and selection
+- 📈 System metrics integration across all services
+- 🎨 Service selector dropdowns for better UX
+- 📝 Comprehensive audit logging
+- 🗃️ Database schema improvements
+- 🐳 Docker improvements for local development
+- 📚 Updated documentation and setup guides
+
+### Bug Fixes
+
+- Fixed 20+ issues across authentication, services, UI, and multi-tenancy
+- Resolved session management issues
+- Fixed NER API key validation
+- Improved error handling and messaging
+
+See [full release notes](https://github.com/COSS-India/ai4i-core/releases/tag/v0.4) for complete details.
+
+---
+
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -68,6 +157,8 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
    ```bash
    ./scripts/health-check-all.sh
    ```
+
+---
 
 ## 📊 Service URLs
 
@@ -105,6 +196,57 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * **Jaeger UI**: http://localhost:16686
 * **Kafka**: localhost:9092
 
+---
+
+## 🏢 Multi-Tenancy Architecture
+
+The platform supports enterprise multi-tenant deployments with complete tenant isolation:
+
+### Core Capabilities
+
+- **Tenant Management**: Create, update, and manage multiple tenants
+- **User Management**: Tenant-scoped user accounts with role-based permissions
+- **Service Subscriptions**: Per-tenant service access and quotas
+- **Quota Management**: Track requested and usage quotas per tenant
+- **Isolation**: Complete data and access isolation between tenants
+
+### Multi-Tenant Workflows
+
+**Tenant Management**:
+- Tenant listing with search and filters
+- 2-step tenant creation modal
+- Tenant details view with Overview and Users tabs
+- Edit tenant information and status
+- Manage service subscriptions
+
+**User Management** (Tenant-Scoped):
+- Create users within tenant context
+- Assign roles and permissions
+- Manage user status (active/inactive)
+- Assign services based on tenant subscriptions
+- CRUD operations with full audit trail
+
+**Access Control**:
+- Profile → Multi Tenant Management (Admin access only)
+- Tenant-based filtering for non-admin users
+- Service access limited to tenant subscriptions
+
+### API Endpoints (Auth Service)
+
+```
+GET  /list/tenants       - List all tenants
+GET  /list/users         - List users (tenant-scoped)
+POST /update/tenant      - Update tenant details
+POST /update/user        - Update tenant user
+DELETE /delete/user      - Delete tenant user
+```
+
+### Database Schema
+
+New multi-tenant tables with complete isolation and relationship management.
+
+---
+
 ## 🔐 Auth Service
 
 **Port**: 8081
@@ -136,12 +278,23 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * Create, list, update, and deactivate API keys
 * Per-key permissions and expiry
 * API key validation endpoint used by gateway and services
+* **Enhanced in v0.4**: API keys generated as opaque tokens, then hashed and optionally encrypted
+* **Enhanced in v0.4**: Stored with rich metadata (owner user, name/label, permissions list, `is_active`, `created_at`, `expires_at`, `last_used`)
+* **Enhanced in v0.4**: Selected API key tracking in `users.selected_api_key_id`
 
 #### OAuth2 (Social Login)
 
 * Support for external providers (e.g., Google; extensible to others)
 * Authorization and callback flow to create or log in users
 * Session creation and JWT issuance after successful OAuth login
+* **New in v0.4**: Google OAuth integration with automatic user creation/login
+
+#### Anonymous User Functionality (NEW in v0.4)
+
+* Dedicated Try-It endpoints for select services (e.g., NMT)
+* No JWT token or API key required
+* Rate and usage limits per client (IP-based)
+* Automatic upgrade prompts when limits exceeded
 
 #### Service Integration
 
@@ -202,18 +355,116 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * OAuth2-based SSO support alongside traditional authentication
 * Centralized validation endpoints enabling API Gateway and microservices to rely on a single source of truth
 
+---
+
 ## 📊 Telemetry Service
 
 **Port**: 8084
 
-### Capabilities
+### Core Capabilities
 
-* Log aggregation and processing
-* Distributed tracing coordination
-* Event correlation and enrichment
-* Integration with OpenSearch, Kafka, and PostgreSQL
+* **Log aggregation** from all services via OpenSearch
+* **Distributed tracing** coordination via Jaeger
+* **Event correlation** with trace-log linking
+* **RBAC-based access** to logs and traces
+* **Multi-tenant filtering** for non-admin users
 
-### Endpoints
+### Frontend Observability Dashboards (NEW in v0.4)
+
+#### 1. Real-Time Logs Dashboard
+
+**Access**: Admin only (requires `logs.read` permission)
+
+**Features**:
+- Real-time log streaming from OpenSearch
+- Multi-service log aggregation
+- Advanced filtering:
+  - Service name
+  - Log level (ERROR, WARN, INFO, DEBUG)
+  - Search text (regex support)
+  - Time range selection
+  - Client-side pagination
+- Statistics dashboard:
+  - Total log count
+  - Error count
+  - Warning count
+  - Info count
+- Automatic noise filtering:
+  - Health check endpoints
+  - Metrics endpoints
+  - Infrastructure logs
+- **"View Trace" navigation**: Click to jump to full trace visualization
+
+**Use Cases**:
+- Debug production issues
+- Monitor error patterns
+- Track service health
+- Audit user actions
+
+#### 2. Trace Visualization Dashboard
+
+**Access**: Admin only (requires `traces.read` permission)
+
+**Features**:
+- Complete request flow across all microservices
+- Visual timeline of spans by type:
+  - Database queries
+  - HTTP requests
+  - Authentication calls
+  - External API calls
+- Search by trace ID
+- Navigate from logs via trace ID link
+- Error highlighting:
+  - Red indicators for failed spans
+  - Detailed error messages
+  - Stack trace extraction
+- Service breakdown:
+  - Request path through services
+  - Timing per service
+  - Dependency visualization
+
+**Use Cases**:
+- Performance optimization
+- Bottleneck identification
+- Error root cause analysis
+- Service dependency mapping
+
+#### 3. Access Control & Security
+
+**RBAC Implementation**:
+- **Permissions**: `logs.read` and `traces.read`
+- **ADMIN role**: Full access to all logs/traces across all services
+- **Tenant users**: Only see logs/traces from subscribed services
+- **Non-tenant users**: Access denied (403 Forbidden)
+- **JWT validation**: Role and tenant extraction for authorization
+
+**Tenant Filtering**:
+- Automatic service filtering based on tenant subscriptions
+- Cross-tenant data isolation
+- Audit trail for access attempts
+
+### API Endpoints
+
+**Logs APIs** (`/api/v1/observability/logs/`):
+```
+GET /search        - Search logs with filters
+                     Params: service, level, text, start_time, end_time, 
+                            page, page_size
+GET /aggregate     - Get log statistics (counts, breakdowns)
+GET /services      - List services that have logs
+```
+
+**Traces APIs** (`/api/v1/observability/traces/`):
+```
+GET /search                      - Search traces with filters
+                                   Params: service, operation, start_time, 
+                                          end_time, min_duration
+GET /{trace_id}                  - Get specific trace by ID
+GET /services                    - List services with traces
+GET /services/{service}/operations - Get operations for a service
+```
+
+### Legacy Endpoints
 
 * `GET /health` - Health check with dependency status
 * `GET /api/v1/telemetry/status` - Service status and features
@@ -221,6 +472,155 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * `POST /api/v1/telemetry/traces` - Trace ingestion
 * `GET /api/v1/telemetry/logs/search` - Search logs
 * `GET /api/v1/telemetry/traces/search` - Search traces
+
+### Integration Points
+
+- **OpenSearch**: Log storage and search backend
+- **Jaeger**: Distributed tracing backend
+- **PostgreSQL**: Metadata and configuration
+- **Casbin**: RBAC policy enforcement
+- **Multi-tenant DB**: Tenant subscription data
+
+### Service Telemetry Coverage (v0.4)
+
+All services instrumented with:
+- Request/response logging
+- Trace ID propagation
+- Error tracking
+- Performance metrics
+
+**Specific Integrations**:
+- **Auth Service**: Login attempts, errors, user ops, API key actions
+- **ASR/TTS/NMT**: Request/response with trace correlation
+- **NER Service**: Fixed Jaeger URL issues for 200 responses
+- **System Metrics**: CPU, memory, I/O across all services
+- **Database**: SQLAlchemy query tracing
+
+---
+
+## 🔔 Alerting Service
+
+**Port**: 8085
+
+### Capabilities
+
+#### 1. Configurable Alert Definitions
+
+**Alert Categories**:
+- **Application Alerts**:
+  - API latency thresholds
+  - Error rate percentages
+  - Service downtime
+  - Request rate anomalies
+  - Custom business metrics
+  
+- **Infrastructure Alerts**:
+  - CPU utilization
+  - Memory usage
+  - GPU temperature/usage
+  - Disk space
+  - Network throughput
+
+**Configuration**:
+- REST API for CRUD operations on alert definitions
+- PromQL-based expressions with variable injection
+- Automatic organization/tenant scoping
+- Enable/disable alerts without service disruption
+- Alert severity levels (critical, warning, info)
+
+#### 2. Alert Detection & Triggering
+
+**Prometheus Integration**:
+- Automatic evaluation of alert conditions
+- `alert-config-sync-service` generates Prometheus YAML from database
+- Hot-reload configuration without service restart
+- No manual YAML editing required
+
+**Alert Classification**:
+- Severity (critical, warning, info)
+- Category (application, infrastructure)
+- Organization/tenant
+- Service scope
+- Full traceability to source definition
+
+**Alert States**:
+- Pending → Firing → Resolved
+- State transition tracking
+- Alert history and audit trail
+
+#### 3. Alert Delivery & Notifications
+
+**Delivery Channels**:
+- **Email**: Customizable subject and HTML body templates
+- **Slack**: Coming soon
+- **SMS**: Coming soon
+- **Webhooks**: Planned
+
+**Routing & Targeting**:
+- Route alerts by severity, category, and alert type
+- Multiple receivers per alert
+- Enable/disable delivery methods per receiver
+- Escalation policies (planned)
+
+**Templates**:
+- Customizable email subject lines
+- HTML body templates with variables
+- Alert context injection
+- Branding support
+
+**Features**:
+- Real-time configuration changes
+- No service restart required
+- Delivery status tracking
+- Retry logic for failed notifications
+
+### API Endpoints
+
+```
+POST   /api/v1/alerts/definitions           - Create alert definition
+GET    /api/v1/alerts/definitions           - List definitions
+GET    /api/v1/alerts/definitions/{id}      - Get definition
+PATCH  /api/v1/alerts/definitions/{id}      - Update definition
+DELETE /api/v1/alerts/definitions/{id}      - Delete definition
+
+POST   /api/v1/alerts/receivers             - Configure receiver
+GET    /api/v1/alerts/receivers             - List receivers
+PATCH  /api/v1/alerts/receivers/{id}        - Update receiver
+
+POST   /api/v1/alerts/routing               - Configure routing rule
+GET    /api/v1/alerts/routing               - List routing rules
+
+GET    /api/v1/alerts/active                - List active alerts
+GET    /api/v1/alerts/history               - Alert history
+```
+
+### Architecture
+
+```
+Database → alert-config-sync-service → Prometheus YAML → Prometheus
+                                                              ↓
+                                                         Alertmanager
+                                                              ↓
+                                                    Notification Channels
+```
+
+### Integration
+
+- **Prometheus**: Metrics collection and alert evaluation
+- **Alertmanager**: Alert routing and notification
+- **PostgreSQL**: Alert definitions and configuration
+- **Kong Gateway**: API routing (added in v0.4)
+
+### Best Practices
+
+1. Start with warning alerts before critical alerts
+2. Use appropriate thresholds based on baseline metrics
+3. Test notifications before enabling in production
+4. Set up escalation paths for critical alerts
+5. Review and tune alert definitions regularly
+6. Use alert grouping to reduce noise
+
+---
 
 ## 🤖 AI/ML Services
 
@@ -246,6 +646,8 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 
 **Supported Languages**: English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Gujarati, Marathi, Punjabi, Oriya, Assamese, Urdu, Sanskrit, and more
 
+---
+
 ### TTS Service (Text-to-Speech)
 
 **Port**: 8088
@@ -268,6 +670,8 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 
 **Voice Models**: Dravidian (Kannada, Malayalam, Tamil, Telugu), Indo-Aryan (Hindi, Bengali, Gujarati, Marathi, Punjabi), Miscellaneous (English, Bodo, Manipuri)
 
+---
+
 ### NMT Service (Neural Machine Translation)
 
 **Port**: 8089
@@ -279,14 +683,18 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * Batch processing (max 90 texts per request)
 * Script code support (Devanagari, Arabic, Tamil, etc.)
 * Language detection and confidence scoring
+* **Anonymous access support** (NEW in v0.4): Try-It endpoint for no-login requests
 
 #### Endpoints
 
 * `POST /api/v1/nmt/inference` - Batch inference
+* `POST /api/v1/nmt/try-it` - Anonymous Try-It endpoint (NEW in v0.4)
 * `GET /api/v1/nmt/models` - List available models and language pairs
 * `GET /api/v1/nmt/health` - Health check
 
 **Supported Language Pairs**: 400+ combinations including English↔Hindi, English↔Tamil, Hindi↔Tamil, and more
+
+---
 
 ### Model Management Service
 
@@ -302,8 +710,103 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * Service lifecycle management
 * Redis caching for improved performance
 * RESTful API endpoints for frontend integration
+* **A/B Testing (NEW in v0.4)**: Experiment with model variants using live traffic
 
-#### Endpoints
+#### Core Model Management
+
+**Model Operations**:
+- Upload models via JSON file with validation
+- View all models with filters (task type, model name)
+- Activate or deprecate model versions
+- Track model metadata (languages, domains, benchmarks)
+- Audit fields for change tracking
+
+**Model Versioning**:
+- Multiple versions per model
+- Independent status per version (ACTIVE/DEPRECATED)
+- Maximum active versions configurable (default: 5)
+- Version history and changelog
+
+**Model Metadata**:
+- Task types (ASR, TTS, NMT, NER, OCR, etc.)
+- Supported languages
+- Domain specialization
+- Performance benchmarks
+- Inference endpoints
+- Resource requirements
+
+#### Service Management
+
+**Service Operations**:
+- Create services from active models
+- View service details and configuration
+- Publish or unpublish services
+- Delete services when no longer needed
+- Service health monitoring
+
+**Connected Workflow**:
+- Create service directly from model details page
+- Automatic model selection and validation
+- Status checks before service creation
+- One-click service provisioning
+
+**Service Selector Dropdown**:
+- Multi-service selection for TTS, LLM, OCR, Transliteration, Language Detection, ASR, NMT
+
+#### A/B Testing (NEW in v0.4)
+
+Experiment with model variants using live production traffic without changing application logic.
+
+**Core Capabilities**:
+
+**Experiment Management**:
+- Define experiments with 2+ model variants (e.g., control vs. candidate)
+- Configure traffic distribution (percentage splits must sum to 100%)
+- Full lifecycle: `DRAFT` → `RUNNING` → `PAUSED` / `COMPLETED` / `CANCELLED`
+- Start, stop, pause, or resume experiments without service disruption
+
+**Traffic Routing**:
+- **Deterministic consistent hashing** for variant selection
+- **Sticky user assignment**: When `user_id` provided, same user always gets same variant
+- **Per-request distribution**: When only `request_id` provided (anonymous traffic)
+- **Service filtering**: Scope experiments to specific services
+- **Language targeting**: All languages (null/[]) or specific language codes
+
+**Metrics & Analysis**:
+- Per-variant metrics: request count, success/error counts, average latency
+- Custom metrics support
+- Experiment metrics API for comparative analysis
+- Metrics recorded only for requests routed into experiments
+
+**Safety & Controls**:
+- **Duplicate prevention**: Only 1 RUNNING experiment per identical configuration
+- **Graceful fallback**: If variant selection fails, uses default service
+- **Traffic limits**: Start with small percentages (e.g., 10%) before scaling
+- **Hot updates**: Modify experiments without service restart
+
+**A/B Testing API Endpoints**:
+```
+POST   /experiments                        - Create experiment
+GET    /experiments                        - List experiments
+GET    /experiments/{id}                   - Get experiment
+GET    /experiments/{id}/metrics           - Get metrics
+PATCH  /experiments/{id}                   - Update experiment
+POST   /experiments/{id}/status            - Update status
+DELETE /experiments/{id}                   - Delete experiment
+POST   /experiments/select-variant         - Select variant
+```
+
+**Database Tables**:
+- `experiments` - Experiment definitions and lifecycle
+- `experiment_variants` - Model variants with traffic percentages
+- `experiment_metrics` - Per-variant performance data
+
+**Documentation**:
+- [A/B Testing Overview](services/model-management-service/docs/AB_TESTING.md)
+- [Integration Guide](services/model-management-service/docs/AB_TESTING_INTEGRATION_GUIDE.md)
+- [cURL Examples](services/model-management-service/docs/AB_TESTING_CURL_EXAMPLES.md)
+
+#### Standard Endpoints
 
 * `GET /models` - List all models with filtering (task type, model name, include deprecated)
 * `GET /models/{model_id}` - Get model details by ID (with optional version)
@@ -325,14 +828,17 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * **Service Management**: Associate services with specific model versions
 * **Task Type Support**: Filter and manage models by task type (ASR, TTS, NMT, etc.)
 * **Metadata Tracking**: Comprehensive model information including languages, domains, benchmarks, and inference endpoints
+* **A/B Testing**: Full experiment lifecycle management with traffic splitting and metrics
 
 **Technology Stack**: FastAPI, PostgreSQL, Redis, SQLAlchemy
+
+---
 
 ## 🎨 Simple UI Frontend
 
 **Port**: 3000
 
-### Features
+### Core Features
 
 * Modern, responsive web interface built with Next.js 13 and Chakra UI
 * ASR testing with microphone recording and file upload
@@ -343,7 +849,85 @@ The platform consists of **11 microservices**, **1 frontend application**, and *
 * Request/response visualization with stats
 * Audio waveform visualization
 
+### New Features in v0.4
+
+#### 1. Multi-Tenancy Management (NEW)
+
+**Access**: Profile → Multi Tenant Management (Admin only)
+
+**Capabilities**:
+- Tenant listing with search and filters
+- Tenant creation (2-step modal workflow)
+- Tenant details (Overview and Users tabs)
+- Tenant editing and status management
+- Subscription management
+- User CRUD scoped to tenant
+- Role and service assignment
+
+#### 2. Observability Dashboards (NEW)
+
+**Real-Time Logs Dashboard**:
+- View logs from all services
+- Filter by service, level, text, time
+- Statistics cards (errors, warnings, info)
+- Pagination and search
+- "View Trace" navigation
+
+**Trace Visualization**:
+- Complete request flow visualization
+- Search by trace ID
+- Visual timeline with span types
+- Error highlighting
+- Service breakdown
+
+**Access**: Admin only with RBAC enforcement
+
+#### 3. Model Management UI (UPDATED)
+
+- View all models with filters
+- Upload models via JSON (with validation)
+- Activate/deprecate models
+- Model version history
+- Create services from models
+- Service management interface
+- **A/B testing experiments** (NEW)
+
+#### 4. Enhanced API Key Management (UPDATED)
+
+- Create API keys with permissions
+- List and view key details
+- **Select active API key** (NEW)
+- Deactivate keys
+- View last used timestamp
+- Permission assignment
+
+#### 5. Anonymous User Support (NEW)
+
+- Try-It mode for NMT service
+- No login required for testing
+- Rate limit indicators
+- Upgrade prompts
+
+#### 6. Service Selector Dropdowns (NEW)
+
+Multi-service selection for:
+- TTS, LLM, OCR
+- Transliteration
+- Language Detection
+- ASR, NMT
+
+#### 7. UI Improvements
+
+- **Service ID consistency** across all 12 services
+- Fixed sign-up modal persistence issues
+- Fixed dev environment localhost issues
+- Graceful fallback for missing data
+- Improved error messaging
+- Better loading states
+
 **Technology Stack**: Next.js 13, TypeScript, Chakra UI, TanStack React Query, Socket.IO Client
+
+---
 
 ## 🛠️ Management Scripts
 
@@ -395,6 +979,8 @@ The platform includes several utility scripts for easy management:
 ./scripts/init-infrastructure.sh
 ```
 
+---
+
 ## 🔧 Configuration
 
 ### Environment Variables
@@ -439,6 +1025,8 @@ Each microservice has its own environment file in `services/<service-name>/env.t
 * `services/nmt-service/env.template`
 * `frontend/simple-ui/.env.template`
 
+---
+
 ## 🏥 Health Checks
 
 All services include comprehensive health checks:
@@ -447,6 +1035,8 @@ All services include comprehensive health checks:
 * **Docker Health Checks**: Built-in container health monitoring
 * **Dependency Checks**: Services verify connectivity to their dependencies
 * **Automated Monitoring**: Health check script monitors all services
+
+---
 
 ## 🔒 Security
 
@@ -457,6 +1047,9 @@ All services include comprehensive health checks:
 * Role-based access control (RBAC)
 * API key management
 * Session management with Redis
+* **Google OAuth integration** (NEW in v0.4)
+* **Anonymous user support** (NEW in v0.4)
+* **Enhanced API key encryption** (NEW in v0.4)
 
 ### Data Protection
 
@@ -472,6 +1065,8 @@ All services include comprehensive health checks:
 * Rate limiting per user and IP
 * CORS configuration
 * Trusted host middleware
+
+---
 
 ## 📈 Monitoring & Observability
 
@@ -498,12 +1093,23 @@ All services include comprehensive health checks:
 * Trace correlation with logs
 * Performance analysis and error tracking
 
+### Observability Dashboards (NEW in v0.4)
+
+* **Real-time logs dashboard** (Admin-only)
+* **Trace visualization dashboard** (Admin-only)
+* **RBAC-based access control**
+* **Tenant-based filtering**
+* **Seamless navigation** between logs and traces
+
 ### Alerting
 
 * Machine learning-based anomaly detection
 * Threshold-based alerting
 * Multi-channel notifications (email, Slack, SMS)
 * Alert escalation policies
+* **Configurable alert definitions** (NEW in v0.4)
+* **Prometheus integration** (NEW in v0.4)
+* **Database-driven configuration** (NEW in v0.4)
 
 ### Dashboards
 
@@ -511,6 +1117,8 @@ All services include comprehensive health checks:
 * Interactive charts and graphs
 * Customizable dashboard layouts
 * Executive reporting
+
+---
 
 ## 🚀 Deployment
 
@@ -540,6 +1148,8 @@ docker-compose up -d --scale api-gateway-service=3
 * Service mesh integration (Istio)
 * Horizontal Pod Autoscaling (HPA)
 * ConfigMaps and Secrets management
+
+---
 
 ## 🧪 Testing
 
@@ -604,6 +1214,8 @@ npm test -- --coverage
 * **E2E Tests**: Test complete user workflows with browser automation
 * **Performance Tests**: Test response times and throughput
 
+---
+
 ## 🔧 Troubleshooting
 
 ### Common Issues
@@ -650,6 +1262,8 @@ sudo systemctl stop apache2  # if using port 80
 # View logs with timestamps
 ./scripts/logs.sh -t
 ```
+
+---
 
 ## 📚 Development Guidelines
 
@@ -711,6 +1325,8 @@ AI4I-Core-microservices/
 4. Add tests
 5. Submit a pull request
 
+---
+
 ## 🎬 Demo & Resources
 
 ### Demo Video
@@ -722,9 +1338,28 @@ https://www.youtube.com/watch?v=imGN0sT_YoE
 
 https://drive.google.com/drive/folders/1RKDyEHJge8RqfbtlXDQ4Mqok2Y_Nfkbc?usp=share_link
 
+---
+
+## 📚 Additional Documentation (v0.4)
+
+### A/B Testing
+- [A/B Testing Overview](services/model-management-service/docs/AB_TESTING.md)
+- [A/B Testing Integration Guide](services/model-management-service/docs/AB_TESTING_INTEGRATION_GUIDE.md)
+- [A/B Testing cURL Examples](services/model-management-service/docs/AB_TESTING_CURL_EXAMPLES.md)
+
+### Service Documentation
+- [ASR Service Documentation](services/asr-service/docs/SERVICE_DOCUMENTATION.md)
+- [TTS Service Documentation](services/tts-service/docs/SERVICE_DOCUMENTATION.md)
+- [NMT Service Documentation](services/nmt-service/docs/SERVICE_DOCUMENTATION.md)
+- [Model Management Documentation](services/model-management-service/docs/SERVICE_DOCUMENTATION.md)
+
+---
+
 ## 📄 License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
+
+---
 
 ## 🤝 Support
 
@@ -734,18 +1369,23 @@ For support and questions:
 * Check the troubleshooting section
 * Review the logs for error details
 
+---
+
 ## 🎯 Roadmap
 
-* ASR microservice implementation
-* TTS microservice implementation
-* NMT microservice implementation
-* Simple UI frontend
-* WebSocket streaming support
-* API documentation with Swagger/OpenAPI
-* Integration testing infrastructure
-* Kubernetes deployment manifests
-* Service mesh integration (Istio)
+### Future Enhancements
+
+* Enhanced A/B testing
+* Additional notification channels
+* Advanced alerting features
 * Advanced monitoring with Prometheus/Grafana
-* CI/CD pipeline setup
 * Performance optimization
-* Multi-tenant support
+
+### Completed in v0.4
+
+* ✅ Multi-tenant support
+* ✅ A/B testing for models
+* ✅ Observability dashboards
+* ✅ Google OAuth integration
+* ✅ Anonymous user access
+* ✅ Enhanced alerting system
