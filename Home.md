@@ -1330,6 +1330,9 @@ AI4I-Core-microservices/
 
 ### Demo Video
 
+AI4I 10th Feb 2026 Release
+https://youtu.be/DuBQsU_DINY
+
 AI4I-Orchestrate V0.2  
 https://www.youtube.com/watch?v=imGN0sT_YoE
 
