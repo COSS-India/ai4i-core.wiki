@@ -1,6 +1,6 @@
 # AI4I-Core Microservices Platform
 
-**Latest Release**: [v0.4](https://github.com/COSS-India/ai4i-core/releases/tag/v0.4) | [What's New](#-whats-new-in-v04) | Last Updated: February 14, 2026
+**Latest Release**: [v0.5](https://github.com/COSS-India/ai4i-core/releases/tag/v0.5) | [What's New](#-whats-new-in-v05) | Last Updated: February 27, 2026
 
 A comprehensive microservices platform built with FastAPI, following the AI4I-Core Platform's Frontend-Backend Communication Flow pattern. This platform implements a 6-step communication process with enterprise-grade API services and capabilities.
 
