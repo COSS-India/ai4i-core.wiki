@@ -3,6 +3,8 @@
 ## Overview
 Comprehensive API reference for the ASR, TTS, and NMT APIs, served by a single Inference Service behind the API Gateway.
 
+> **Note:** `serviceId`, `model_id`, and `voice_id` in the examples below are placeholders. Real values are UUIDs issued by the service catalog. Fetch the current ones from the listing endpoints (`GET /api/v1/asr/models`, `GET /api/v1/nmt/models`, `GET /api/v1/tts/voices`).
+
 ## Base URLs
 All API calls go through the API Gateway. ASR, TTS, and NMT are task types served by one Inference Service behind the gateway. Endpoint paths are identical on local and sandbox; only the host changes (the gateway config differs: nginx locally, APISIX on infra).
 
@@ -35,7 +37,7 @@ Authorization: Bearer YOUR_API_KEY
   ],
   "config": {
     "language": {"sourceLanguage": "en"},
-    "serviceId": "vakyansh-asr-en",
+    "serviceId": "<published-service-id>",
     "audioFormat": "wav",
     "samplingRate": 16000
   }
@@ -65,7 +67,7 @@ Authorization: Bearer YOUR_API_KEY
 {
   "models": [
     {
-      "model_id": "vakyansh-asr-en",
+      "model_id": "<model-id>",
       "languages": ["en"],
       "description": "English ASR model"
     }
@@ -90,7 +92,7 @@ Authorization: Bearer YOUR_API_KEY
 ```python
 import socketio
 sio = socketio.Client()
-sio.connect('https://sandbox.ai4inclusion.org/socket.io/asr?serviceId=vakyansh-asr-en&language=en&samplingRate=16000&apiKey=YOUR_API_KEY')
+sio.connect('https://sandbox.ai4inclusion.org/socket.io/asr?serviceId=<published-service-id>&language=en&samplingRate=16000&apiKey=YOUR_API_KEY')
 sio.emit('start')
 sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStream': False})
 ```
@@ -108,7 +110,7 @@ sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStrea
   ],
   "config": {
     "language": {"sourceLanguage": "en"},
-    "serviceId": "indic-tts-coqui-misc",
+    "serviceId": "<published-service-id>",
     "gender": "female",
     "audioFormat": "wav",
     "samplingRate": 22050
@@ -142,11 +144,11 @@ sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStrea
 {
   "voices": [
     {
-      "voice_id": "indic-tts-coqui-dravidian-female",
+      "voice_id": "<voice-id>",
       "name": "Dravidian Female Voice",
       "gender": "female",
       "languages": ["kn", "ml", "ta", "te"],
-      "model_id": "indic-tts-coqui-dravidian"
+      "model_id": "<model-id>"
     }
   ],
   "total": 6,
@@ -185,7 +187,7 @@ sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStrea
       "sourceLanguage": "en",
       "targetLanguage": "hi"
     },
-    "serviceId": "indictrans-v2-all"
+    "serviceId": "<published-service-id>"
   }
 }
 ```
@@ -210,7 +212,7 @@ sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStrea
 {
   "models": [
     {
-      "model_id": "indictrans-v2-all",
+      "model_id": "<model-id>",
       "language_pairs": [
         {"source": "en", "target": "hi"},
         {"source": "hi", "target": "en"}
