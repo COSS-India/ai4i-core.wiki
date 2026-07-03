@@ -1,13 +1,13 @@
 # API Documentation
 
 ## Overview
-Comprehensive API reference for ASR, TTS, and NMT microservices.
+Comprehensive API reference for the ASR, TTS, and NMT APIs, served by a single Inference Service behind the API Gateway.
 
 ## Base URLs
-- **API Gateway**: `http://localhost:8080` (production: `https://api.dhruva-platform.com`)
-- **ASR Service**: `http://localhost:8087` (direct access, not recommended)
-- **TTS Service**: `http://localhost:8088` (direct access, not recommended)
-- **NMT Service**: `http://localhost:8089` (direct access, not recommended)
+All API calls go through the API Gateway. ASR, TTS, and NMT are task types served by one Inference Service behind the gateway. Endpoint paths are identical on local and sandbox; only the host changes (the gateway config differs: nginx locally, APISIX on infra).
+
+- **API Gateway** (use this): `http://localhost:8080` (local) / `https://sandbox.ai4inclusion.org` (sandbox)
+- **Inference Service**: `http://localhost:8090` (direct access, local dev only; serves ASR, TTS, NMT and other tasks)
 
 ## Authentication
 **API Key Authentication**: All endpoints require API key in Authorization header.
@@ -90,7 +90,7 @@ Authorization: Bearer YOUR_API_KEY
 ```python
 import socketio
 sio = socketio.Client()
-sio.connect('http://localhost:8087/socket.io/asr?serviceId=vakyansh-asr-en&language=en&samplingRate=16000&apiKey=YOUR_API_KEY')
+sio.connect('https://sandbox.ai4inclusion.org/socket.io/asr?serviceId=vakyansh-asr-en&language=en&samplingRate=16000&apiKey=YOUR_API_KEY')
 sio.emit('start')
 sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStream': False})
 ```
@@ -223,18 +223,15 @@ sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStrea
 
 ## Interactive API Documentation
 
-Each service provides interactive Swagger UI documentation:
-- **ASR Service**: http://localhost:8087/docs
-- **TTS Service**: http://localhost:8088/docs
-- **NMT Service**: http://localhost:8089/docs
-- **API Gateway**: http://localhost:8080/docs (aggregated)
+The Inference Service provides a single interactive Swagger UI:
+- **Local**: http://localhost:8090/docs
+- **Sandbox**: https://sandbox.ai4inclusion.org/inference/docs
 
 ## OpenAPI Specifications
 
-Download OpenAPI JSON specs:
-- **ASR Service**: http://localhost:8087/openapi.json
-- **TTS Service**: http://localhost:8088/openapi.json
-- **NMT Service**: http://localhost:8089/openapi.json
+Download the Inference Service OpenAPI JSON spec:
+- **Local**: http://localhost:8090/openapi.json
+- **Sandbox**: https://sandbox.ai4inclusion.org/inference/openapi.json
 
 ## Error Response Format
 
