@@ -77,7 +77,7 @@ production; a Next.js dev-server proxy in local development), sharing a PostgreS
 plane. Inference trace spans flow out on a separate observability lane so they never touch the
 business-data path.
 
-![Architecture overview](./images/architecture.png)
+![Architecture overview](https://github.com/COSS-India/ai4i-core/blob/master/docs/images/architecture.png)
 
 > **Solid** arrows = request / business-data path; **dotted** = cache and the telemetry lane.
 > Every external request is authorized at the gateway via auth-service `/auth/validate`
@@ -85,7 +85,7 @@ business-data path.
 > downstream service trusts.
 
 Full diagrams (system, request sequence, telemetry lane) and code references:
-**[docs/architecture/00-overview.md](./architecture/00-overview.md)**.
+**[docs/architecture/00-overview.md](https://github.com/COSS-India/ai4i-core/tree/master/docs/architecture/00-overview.md)**.
 
 ## Core Services
 
@@ -119,7 +119,7 @@ uses an OpenAI-compatible `POST /api/v1/chat/completions`.
 | LLM Chat | — | `/api/v1/chat/completions` |
 
 PII detection/redaction is served by **platform-core-service** (`/api/v1/pii/*`), not the
-inference service — see [docs/architecture/02-platform-core-service.md](./architecture/02-platform-core-service.md).
+inference service — see [https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md).
 
 ### Frontend
 
@@ -155,7 +155,7 @@ cd ai4i-core
 # 3. Start infrastructure
 docker compose -f docker-compose-local.yml up -d postgres redis kafka zookeeper
 
-# 4. Run database migrations — see docs/SETUP_GUIDE.md, Step 5
+# 4. Run database migrations — see [docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md), Step 5
 
 # 5. Run each application service natively (separate terminals)
 cd services/auth-service          && pip install -r requirements.txt && uvicorn app.main:app --port 8081
@@ -166,7 +166,7 @@ cd services/inference-service     && pip install -r requirements.txt && python m
 cd frontend/simple-ui && npm install && npm run dev                                              # :3000
 ```
 
-Full walkthrough, including Windows/WSL2 setup: **[docs/SETUP_GUIDE.md](./SETUP_GUIDE.md)**.
+Full walkthrough, including Windows/WSL2 setup: **[docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md)**.
 
 ### Prerequisites
 
@@ -179,17 +179,17 @@ Full walkthrough, including Windows/WSL2 setup: **[docs/SETUP_GUIDE.md](./SETUP_
 
 | Area | Document |
 |---|---|
-| System architecture (start here) | [docs/architecture/00-overview.md](./architecture/00-overview.md) |
-| auth-service architecture | [docs/architecture/01-auth-service.md](./architecture/01-auth-service.md) |
-| platform-core-service architecture | [docs/architecture/02-platform-core-service.md](./architecture/02-platform-core-service.md) |
-| inference-service architecture | [docs/architecture/03-inference-service.md](./architecture/03-inference-service.md) |
-| Local setup guide | [docs/SETUP_GUIDE.md](./SETUP_GUIDE.md) |
-| Codebase orientation | [docs/CODEBASE_GUIDE.md](./CODEBASE_GUIDE.md) |
-| Third-party open-source licenses | [docs/THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) |
+| System architecture (start here) | [docs/architecture/00-overview.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/00-overview.md) |
+| auth-service architecture | [docs/architecture/01-auth-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/01-auth-service.md) |
+| platform-core-service architecture | [docs/architecture/02-platform-core-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md) |
+| inference-service architecture | [docs/architecture/03-inference-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/03-inference-service.md) |
+| Local setup guide | [docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md) |
+| Codebase orientation | [docs/CODEBASE_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/CODEBASE_GUIDE.md) |
+| Third-party open-source licenses | [docs/THIRD_PARTY_LICENSES.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/THIRD_PARTY_LICENSES.md) |
 | PII data inventory (privacy/DPG review) | [docs/compliance/PII_DATA_INVENTORY.md](./compliance/PII_DATA_INVENTORY.md) |
-| Contribution guidelines | [CONTRIBUTING.md](../CONTRIBUTING.md) |
-| Code of Conduct | [CODE_OF_CONDUCT.MD](../CODE_OF_CONDUCT.MD) |
-| Release process & versioning | [RELEASE.md](../RELEASE.md) |
+| Contribution guidelines | [CONTRIBUTING.md](https://github.com/COSS-India/ai4i-core/blob/master/CONTRIBUTING.md) |
+| Code of Conduct | [CODE_OF_CONDUCT.MD](https://github.com/COSS-India/ai4i-core/blob/master/CODE_OF_CONDUCT.MD) |
+| Release process & versioning | [RELEASE.md](https://github.com/COSS-India/ai4i-core/releases) |
 | Change history | [CHANGELOG.md](../CHANGELOG.md) |
 
 ## Data Privacy, Security & Do-No-Harm
@@ -231,12 +231,12 @@ for detail.
 
 ## Open Licensing & Ownership
 
-- **Source code**: [MIT License](../LICENSE) — an OSI-approved permissive license with no
+- **Source code**: [MIT License](https://github.com/COSS-India/ai4i-core/blob/master/LICENSE) — an OSI-approved permissive license with no
   royalty, field-of-use, or reciprocal-licensing restrictions.
 - **Documentation**: published in this repository under the same terms as the source, and
   freely reusable/adaptable by any organization.
 - **Third-party dependencies**: every open-source dependency, its version, and its license is
-  catalogued in [docs/THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md); no dependency
+  catalogued in [docs/THIRD_PARTY_LICENSES.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/THIRD_PARTY_LICENSES.md); no dependency
   carries a non-permissive (copyleft, proprietary, or "no license found") term without being
   flagged there.
 - **Ownership**: the codebase is owned and maintained in the open on GitHub
@@ -281,7 +281,7 @@ AI4I-Core has no mandatory dependency on a proprietary platform:
 AI4I-Core follows **[Semantic Versioning](https://semver.org/)**
 (`MAJOR.MINOR.PATCH`), tracked via Git tags, with release notes published on
 [GitHub Releases](https://github.com/COSS-India/ai4i-core/releases). The shared library
-(`ai4i-core` on PyPI) is versioned independently. See **[RELEASE.md](../RELEASE.md)** for the
+(`ai4i-core` on PyPI) is versioned independently. See **[RELEASE.md](https://github.com/COSS-India/ai4i-core/blob/master/RELEASE.md)** for the
 branching model and release process, and **[CHANGELOG.md](../CHANGELOG.md)** for the
 per-version history of notable changes.
 
@@ -304,14 +304,14 @@ Contributions are welcome via the standard GitHub flow:
    `scripts/validate-migrations.py` as a pre-commit hook)
 3. Open a Pull Request against `dev`
 
-See **[CONTRIBUTING.md](../CONTRIBUTING.md)** for the full guidelines, including code style,
+See **[CONTRIBUTING.md](https://github.com/COSS-India/ai4i-core/blob/master/CONTRIBUTING.md)** for the full guidelines, including code style,
 testing expectations, and commit conventions.
 
 ## Code of Conduct
 
-This project follows the **[Contributor Covenant 3.0](../CODE_OF_CONDUCT.MD)**. By
+This project follows the **[Contributor Covenant 3.0](https://github.com/COSS-India/ai4i-core/blob/master/CODE_OF_CONDUCT.MD)**. By
 participating, you are expected to uphold this code — see
-**[CODE_OF_CONDUCT.MD](../CODE_OF_CONDUCT.MD)** for the full text and enforcement process.
+**[CODE_OF_CONDUCT.MD](https://github.com/COSS-India/ai4i-core/blob/master/CODE_OF_CONDUCT.MD)** for the full text and enforcement process.
 
 ## Security Policy
 
@@ -345,4 +345,4 @@ This is a community-supported open-source project with no commercial SLA:
 
 ## License
 
-Licensed under the **MIT License** — see **[LICENSE](../LICENSE)**.
+Licensed under the **MIT License** — see **[LICENSE](https://github.com/COSS-India/ai4i-core/blob/master/LICENSE)**.
