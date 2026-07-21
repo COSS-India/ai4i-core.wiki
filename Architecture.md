@@ -1,194 +1,173 @@
 # Architecture Documentation
 
+> This page is a summary. The authoritative, code-anchored architecture docs live in the
+> repo itself and are kept current with every release:
+> [docs/architecture/00-overview.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/00-overview.md) ·
+> [01-auth-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/01-auth-service.md) ·
+> [02-platform-core-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md) ·
+> [03-inference-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/03-inference-service.md)
+
 ## System Overview
 
-The Dhruva AI/ML Microservices Platform is a distributed system built on microservices architecture, implementing the 6-layer Frontend-Backend Communication Flow pattern.
+**AI4I-Core** is a multi-tenant AI inference platform built as **three FastAPI
+microservices** behind an **APISIX** gateway (a Next.js dev-server proxy in local
+development), sharing a PostgreSQL/Redis data plane. Business writes go straight to
+PostgreSQL; only inference trace spans flow on a separate telemetry lane through Kafka.
 
-## Architecture Layers
+Unlike some earlier per-modality microservice designs, **every inference task type (NMT,
+ASR, TTS, NER, OCR, transliteration, language/speaker/audio diarization, LLM chat) is
+served by one consolidated `inference-service`** — not separate ASR/TTS/NMT containers.
 
-### Layer 1: User Interface Layer
-- **Component**: Simple UI Frontend (Next.js 13)
-- **Responsibility**: User interaction, input validation, result visualization
-- **Technology**: React 18, TypeScript, Chakra UI
+```mermaid
+flowchart TB
+    Portal["Portal (Next.js, simple-ui)"] --> GW["APISIX Gateway"]
 
-### Layer 2: API Configuration Layer
-- **Component**: API Client (Axios)
-- **Responsibility**: Request formatting, authentication header injection, response parsing
-- **Technology**: Axios with interceptors, TanStack React Query
+    GW --> AUTH["auth-service :8081"]
+    GW --> CORE["platform-core-service :8095"]
+    GW --> INF["inference-service :8090"]
 
-### Layer 3: HTTP Transport Layer
-- **Component**: API Gateway Service
-- **Responsibility**: Request routing, load balancing, rate limiting, service discovery
-- **Technology**: FastAPI, httpx, Redis
+    AUTH --> PG[("PostgreSQL")]
+    CORE --> PG
+    AUTH -.-> REDIS[("Redis")]
+    CORE -.-> REDIS
+    INF -.-> REDIS
 
-### Layer 4: Backend API Layer
-- **Components**: ASR, TTS, NMT Services (FastAPI routers)
-- **Responsibility**: Request validation, authentication, response formatting
-- **Technology**: FastAPI, Pydantic
+    INF -- "resolve serviceId" --> CORE
+    INF --> BK["Triton / OpenAI-compatible backends"]
 
-### Layer 5: Service Layer
-- **Components**: Business logic services (ASRService, TTSService, NMTService)
-- **Responsibility**: Core inference logic, audio/text processing, Triton integration
-- **Technology**: Python, NumPy, Triton Client
+    KAFKA_CONSUMER["kafka-consumers<br/>(payperuse_consumer)"] --> PG
+    INF -. "ai-inference span" .-> KAFKA_CONSUMER
+    INF -. "trace spans" .-> OBS["Kafka -> Fluent Bit -> OpenSearch"]
+```
 
-### Layer 6: Repository Layer
-- **Components**: Database repositories (ASRRepository, TTSRepository, NMTRepository)
-- **Responsibility**: Data persistence, query execution, transaction management
-- **Technology**: SQLAlchemy (async), asyncpg
+## Core Services
 
-### Layer 7: Database Layer
-- **Component**: PostgreSQL
-- **Responsibility**: Data storage, referential integrity, indexing
-- **Technology**: PostgreSQL 15
+| Service | Port | Database | Responsibility |
+|---|---|---|---|
+| **auth-service** | `8081` | `ai4iplatform_auth` | AuthN/AuthZ, users, tenants, RBAC (5 roles), API keys, OAuth2 (Google); the only service that issues/verifies JWTs (RS256); backs the gateway's `/auth/validate` forward-auth check |
+| **platform-core-service** | `8095` | `ai4iplatform_core` | Model & service registry, endpoint validation, alert management (PromQL definitions synced to Prometheus/Alertmanager), telemetry trace query (`/telemetry/traces/search` over OpenSearch), Pay-Per-Use (tiers, quotas, budgets, usage/spend) |
+| **inference-service** | `8090` | stateless (no business DB) | Unified polymorphic inference over Triton / OpenAI-compatible backends; the only service that emits OpenTelemetry trace spans |
 
-## Communication Patterns
+A fourth, non-HTTP component consumes billing events asynchronously:
 
-### Synchronous Communication (REST API)
+| Component | Role |
+|---|---|
+| **kafka-consumers** (`services/kafka-consumers`, `payperuse_consumer`) | Reads `ai-inference` spans off Kafka, debits the tenant's Pay-Per-Use wallet, records per-task-type usage/cost, and fires budget/quota-exhausted and threshold-crossing notifications. Runs as a background consumer process, not a request-serving API. |
+
+### Frontend
+
+**Portal / Simple UI** (`frontend/simple-ui`, port `3000`) — a Next.js + React + TypeScript
+reference web client exercising every service's APIs.
+
+## Request Path
+
+Every external request is authorized at the gateway by calling auth-service's
+`/auth/validate` (forward-auth), which returns identity headers the downstream service
+trusts — permission checks are centralized here, not re-checked per service.
+
 ```mermaid
 sequenceDiagram
-    participant UI as Simple UI
-    participant GW as API Gateway
-    participant ASR as ASR Service
+    participant P as Portal
+    participant GW as APISIX Gateway
+    participant A as auth-service
+    participant S as platform-core / inference-service
     participant DB as PostgreSQL
-    
-    UI->>GW: POST /api/v1/asr/inference
-    GW->>GW: Validate API key (Redis cache)
-    GW->>GW: Check rate limits
-    GW->>ASR: Forward request
-    ASR->>DB: Log request (asr_requests)
-    ASR->>ASR: Process audio
-    ASR->>DB: Store result (asr_results)
-    ASR->>DB: Update status
-    ASR-->>GW: Return transcript
-    GW-->>UI: Return response
+
+    P->>GW: Request + Bearer JWT or API key
+    GW->>A: GET /auth/validate (forward-auth)
+    A->>A: Verify JWT (RS256) / API key + resolve RBAC permission
+    A-->>GW: 200 + X-User-ID, X-Tenant-ID
+    GW->>S: Forward request + identity headers
+    S->>DB: Read / write (tenant-scoped)
+    DB-->>S: Rows
+    S-->>GW: Response
+    GW-->>P: Response
 ```
 
-### Asynchronous Communication (WebSocket)
-```mermaid
-sequenceDiagram
-    participant UI as Simple UI
-    participant ASR as ASR Service
-    
-    UI->>ASR: Connect WebSocket
-    ASR-->>UI: Connection accepted
-    UI->>ASR: emit('start')
-    ASR-->>UI: emit('ready')
-    
-    loop Streaming
-        UI->>ASR: emit('data', audioChunk)
-        ASR->>ASR: Process chunk
-        ASR-->>UI: emit('response', transcript)
-    end
-    
-    UI->>ASR: emit('data', disconnectStream=true)
-    ASR-->>UI: emit('terminate')
-```
+## Telemetry Lane (separate from the request path)
 
-## Data Flow
+Only **inference-service** wires up tracing. Each inference call emits an OpenTelemetry
+span carrying `tenantId` + `task_type`, exported to Kafka topic `kafka-topic-otel-trace`.
+From there it splits two ways:
 
-### ASR Service Data Flow
-1. Audio input (base64 or URL) → Audio processing (mono conversion, resampling, VAD) → Triton inference → Post-processing (ITN, punctuation) → Transcript output
+- **Fluent Bit → OpenSearch `traces-*`** — queried via platform-core's
+  `/telemetry/traces/search`.
+- **`payperuse_consumer` (kafka-consumers)** — reads the same `ai-inference` span to bill
+  the tenant's wallet and update per-task-type usage.
 
-### TTS Service Data Flow
-1. Text input → Text processing (normalization, chunking) → Triton inference → Audio generation → Format conversion → Audio output (base64)
-
-### NMT Service Data Flow
-1. Text input → Text normalization → Script code handling → Triton inference (batch) → Translation output
+auth-service and platform-core-service are **logging-only** (structured JSON logs shipped
+by Fluent Bit) — they do not emit traces or expose a Prometheus scrape endpoint.
+inference-service is the only service scraped by Prometheus (`/enterprise/metrics`).
 
 ## Database Schema
 
-### Authentication Schema (auth_db)
-- **users**: User accounts
-- **roles**: User roles (ADMIN, USER, etc.)
-- **permissions**: Fine-grained permissions
-- **api_keys**: API key management
-- **sessions**: Session tracking
+### `ai4iplatform_auth` (auth-service)
+- **users**, **tenants**, **tenant_plans** (JSONB quota/rate-limit/allowed-services config)
+- **roles**, **permissions** (many-to-many; 5 roles: `ADMIN`, `USER`, `GUEST`,
+  `MODERATOR`, `TENANT_ADMIN`)
+- **api_key** — API key records (32-char hex keys, cached/validated via Redis)
+- **refresh_token**, **verification** (email verification / password reset tokens)
 
-### AI Services Schema (auth_db)
-- **asr_requests**: ASR request logging
-- **asr_results**: ASR transcription results
-- **tts_requests**: TTS request logging
-- **tts_results**: TTS audio generation results
-- **nmt_requests**: NMT request logging
-- **nmt_results**: NMT translation results
+### `ai4iplatform_core` (platform-core-service)
+- **mm_models**, **mm_services** — the model/service registry
+- **alert definitions, routing rules, alert history**
+- **ppu_tiers**, **ppu_tier_quotas**, **ppu_tenant_tier_assignments**, **ppu_quota_usage**,
+  **ppu_alert_thresholds**, **ppu_alert_sent_log** — Pay-Per-Use domain (tiers, quotas,
+  budgets, usage/spend tracking, proactive threshold alerts)
+
+**Redis** holds JWT/API-key validation cache + revocation flags, per-tenant
+budget/quota-exhausted flags, per-email password-reset rate limits, OAuth state, and
+model/service resolution caches — it is **not** used for HTTP-level rate limiting.
 
 ## Security Architecture
 
-### Authentication Flow
-1. Client sends API key in Authorization header
-2. API Gateway/Service checks Redis cache for API key
-3. If cache miss, query PostgreSQL api_keys table
-4. Validate key is active and not expired
-5. Cache valid key in Redis (TTL: 300s)
-6. Update last_used_at timestamp
-7. Populate request.state with user context
-8. Proceed to business logic
+### Authentication flow
+1. Client sends a JWT (interactive login) or API key (`Authorization: Bearer ...`) to the
+   gateway.
+2. APISIX calls auth-service's `GET /auth/validate` as a forward-auth subrequest.
+3. auth-service verifies the JWT (RS256, rotating keys, JWKS) or looks up the API key
+   (Redis-cached; falls back to PostgreSQL on a cache miss), resolves the required
+   permission from `api_permissions.json`, and returns `X-User-ID` / `X-Tenant-ID`.
+4. APISIX injects those headers into the forwarded request; downstream services trust
+   them and do not re-check permissions in-process.
 
-### Rate Limiting Strategy
-- **Algorithm**: Sliding window with Redis counters
-- **Granularity**: Per API key (not per IP)
-- **Limits**: 60/minute, 1000/hour, 10000/day
-- **Storage**: Redis with automatic expiry
-- **Response**: 429 with Retry-After header
+### Rate limiting
+**Rate limiting is entirely owned by the APISIX gateway** — its configuration, values,
+and enforcement live in the gateway layer, external to this repository. No service in
+this codebase stores, edits, or enforces request-rate limits in application code.
+
+### Password & token security
+- **Argon2id** password hashing with a per-user salt.
+- **RS256** JWTs with key rotation (≥10 keys) and a JWKS endpoint.
+- Per-tenant data isolation; `TENANT_ADMIN` is scoped to its own tenant.
 
 ## Scalability Considerations
 
-### Horizontal Scaling
-- All services are stateless (except session data in Redis)
-- Can scale independently: `docker-compose up -d --scale asr-service=3`
-- API Gateway load balances across instances
-- Database connection pooling prevents connection exhaustion
-
-### Vertical Scaling
-- Increase Docker resource limits in docker-compose.yml
-- Increase database connection pool sizes
-- Increase worker processes for CPU-intensive tasks
-
-### Caching Strategy
-- **API Keys**: Cached in Redis (300s TTL)
-- **Model Metadata**: Cached in memory (static data)
-- **Rate Limits**: Redis counters with automatic expiry
+- All three application services are **stateless** — session/validation state lives in
+  Redis, not in-process — so they can be scaled horizontally behind the gateway.
+- `inference-service` runs natively (not in the Docker Compose stack) in local
+  development; Docker Compose provisions **infrastructure only** (Postgres, Redis, Kafka,
+  observability stack).
+- Database connection pooling (async SQLAlchemy) prevents connection exhaustion under
+  concurrent load.
 
 ## Technology Choices
 
-### Why FastAPI?
-- Async/await support for high concurrency
-- Automatic OpenAPI/Swagger documentation
-- Pydantic for data validation
-- High performance (comparable to Node.js, Go)
-
-### Why PostgreSQL?
-- ACID compliance for transactional data
-- Rich data types (JSONB for flexible metadata)
-- Excellent performance for relational queries
-- Mature ecosystem and tooling
-
-### Why Redis?
-- In-memory performance for caching
-- Atomic operations for rate limiting
-- Pub/sub for real-time features (future)
-- Simple key-value storage
-
-### Why Triton Inference Server?
-- Optimized for ML model serving
-- Supports multiple frameworks (PyTorch, TensorFlow, ONNX)
-- Dynamic batching for throughput
-- GPU acceleration support
+| Choice | Why |
+|---|---|
+| **FastAPI** | Async/await for high concurrency, automatic OpenAPI docs, Pydantic validation |
+| **PostgreSQL 15** | ACID compliance, JSONB for flexible metadata (tenant plans, alert config) |
+| **Redis 7** | In-memory cache/validation state; not used for rate limiting (APISIX owns that) |
+| **NVIDIA Triton** | Self-hostable model serving; also supports OpenAI-compatible LLM backends for chat |
+| **Kafka** | Decouples trace-span emission and PPU billing from the synchronous request path |
+| **APISIX** | Open-source gateway; forward-auth, routing, and rate limiting external to app code |
 
 ## Design Patterns
 
-### Repository Pattern
-- Abstracts database operations
-- Enables easy testing with mocks
-- Centralizes query logic
-- Supports multiple database backends
-
-### Dependency Injection
-- FastAPI Depends() for loose coupling
-- Easier testing and mocking
-- Clear dependency graph
-
-### Middleware Pattern
-- Cross-cutting concerns (auth, logging, rate limiting)
-- Reusable across services
-- Ordered execution pipeline
+- **Repository pattern** — each service isolates DB access behind a repository layer
+  (e.g. `UserRepository`, `TenantRepository`, `APIKeyRepository`), independent of the
+  service/business-logic layer.
+- **Dependency injection** — FastAPI `Depends()` wires repositories/services into route
+  handlers.
+- **Forward-auth middleware** — the gateway, not each service, is the single enforcement
+  point for authentication and permission checks.

@@ -1,243 +1,149 @@
 # Troubleshooting Guide
 
-## Common Issues and Solutions
+> For the full local setup walkthrough (including Windows/WSL2), see
+> [docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md).
+> Docker Compose provisions **infrastructure only** — Postgres, Redis, Kafka, and the
+> observability stack. The three application services (`auth-service`,
+> `platform-core-service`, `inference-service`) and the frontend run **natively** on the
+> host in local development.
 
-### Service Startup Issues
+## Infrastructure Issues
 
-#### Issue: Services fail to start
-**Symptoms**: `docker-compose up` fails, containers exit immediately
+### Issue: Infrastructure containers fail to start
 
-**Solutions**:
-1. Check logs: `./scripts/logs.sh <service-name>`
-2. Verify environment variables: `docker-compose config`
-3. Check port conflicts: `netstat -tulpn | grep <port>`
-4. Verify Docker resources: `docker system df`
-5. Clean and rebuild: `docker-compose down -v && docker-compose up -d --build`
-
-#### Issue: Database connection errors
-**Symptoms**: Services log "could not connect to PostgreSQL"
+**Symptoms**: `docker compose -f docker-compose-local.yml up` fails, containers exit
+immediately.
 
 **Solutions**:
-1. Verify PostgreSQL is running: `docker-compose ps postgres`
-2. Check PostgreSQL health: `docker-compose exec postgres pg_isready -U dhruva_user`
-3. Verify credentials in .env match database configuration
-4. Check database logs: `docker-compose logs postgres`
-5. Restart PostgreSQL: `docker-compose restart postgres`
+1. Check logs for the specific container: `docker compose -f docker-compose-local.yml logs <container-name>` (e.g. `postgres`, `redis`, `kafka`)
+2. Verify environment variables: `docker compose -f docker-compose-local.yml config`
+3. Check port conflicts: `lsof -i :5432` / `:6379` / `:9093` (Postgres / Redis / Kafka host ports)
+4. Check container health: `docker compose -f docker-compose-local.yml ps`
+5. Clean and restart: `docker compose -f docker-compose-local.yml down && docker compose -f docker-compose-local.yml up -d postgres redis`
 
-#### Issue: Redis connection errors
-**Symptoms**: Services log "Error connecting to Redis"
+### Issue: Database connection errors
 
-**Solutions**:
-1. Verify Redis is running: `docker-compose ps redis`
-2. Test Redis connection: `docker-compose exec redis redis-cli ping`
-3. Check Redis password in .env
-4. Verify Redis is healthy: `docker-compose exec redis redis-cli --no-auth-warning -a <password> ping`
-
-### ASR Service Issues
-
-#### Issue: ASR inference returns empty transcript
-**Symptoms**: Response is 200 OK but transcript is empty
+**Symptoms**: An application service logs "could not connect to PostgreSQL" on startup.
 
 **Solutions**:
-1. Verify audio format is supported (WAV, MP3, FLAC)
-2. Check audio sample rate (8000-48000 Hz)
-3. Verify audio is not silent (check amplitude)
-4. Check Triton server connectivity: `curl http://localhost:8000/v2/health/ready`
-5. Verify ASR model is loaded in Triton: `curl http://localhost:8000/v2/models/asr_am_ensemble`
-6. Check ASR service logs for preprocessing errors
+1. Verify Postgres is healthy: `docker compose -f docker-compose-local.yml ps postgres` — must show **healthy**, not just "running"
+2. Confirm the service's own `.env` points at `localhost` (not `postgres` — that Docker-internal hostname only resolves *inside* the compose network, and application services run natively): `grep -E "HOST|PORT" services/auth-service/.env`
+3. Verify `POSTGRES_HOST=localhost` in `infrastructure/databases/migrations/postgres/alembic/.env` if the error is coming from a migration run
+4. Check Postgres logs: `docker compose -f docker-compose-local.yml logs postgres`
+5. Re-run migrations if the schema looks incomplete: `./scripts/migrate.sh all upgrade`
 
-#### Issue: ASR streaming disconnects immediately
-**Symptoms**: WebSocket connection closes after connect
+### Issue: Redis connection errors
 
-**Solutions**:
-1. Verify query parameters are correct (serviceId, language, samplingRate)
-2. Check API key is valid (if authentication enabled)
-3. Verify Socket.IO client uses websocket transport
-4. Check ASR streaming service logs: `docker-compose logs asr-service | grep streaming`
-5. Test with simple Socket.IO client to isolate issue
-
-#### Issue: ASR rate limiting too aggressive
-**Symptoms**: Getting 429 errors frequently
+**Symptoms**: A service logs "Error connecting to Redis".
 
 **Solutions**:
-1. Check rate limit configuration in `services/asr-service/.env`
-2. Increase limits: `RATE_LIMIT_PER_MINUTE=120`, `RATE_LIMIT_PER_HOUR=2000`
-3. Verify Redis is working (rate limits use Redis counters)
-4. Check if multiple API keys are sharing same user_id
-5. Clear Redis rate limit keys: `docker-compose exec redis redis-cli --no-auth-warning -a <password> KEYS "rate_limit:*" | xargs docker-compose exec redis redis-cli --no-auth-warning -a <password> DEL`
+1. Verify Redis is running: `docker compose -f docker-compose-local.yml ps redis`
+2. Test the connection directly: `docker compose -f docker-compose-local.yml exec redis redis-cli --no-auth-warning -a "$REDIS_PASSWORD" ping` (expect `PONG`)
+3. Confirm `REDIS_PASSWORD` matches between the root `.env` and each service's `.env`
+4. Confirm the service's `.env` uses `REDIS_HOST=localhost` (same native-vs-container caveat as Postgres above)
 
-### TTS Service Issues
+### Issue: Kafka connection issues
 
-#### Issue: TTS generates distorted audio
-**Symptoms**: Audio plays but sounds distorted or robotic
+**Symptoms**: `inference-service` or a `kafka-consumers` consumer cannot connect to Kafka.
 
 **Solutions**:
-1. Verify sample rate matches expected output (22050 Hz default)
-2. Check audio format conversion (WAV is most reliable)
-3. Verify text preprocessing (check for special characters)
-4. Test with shorter text (< 100 characters)
-5. Check Triton TTS model health
-6. Review TTS service logs for audio processing errors
+1. The Kafka container's **host** port is `9093` (not the default `9092`) — confirm `KAFKA_SERVER=localhost:9093` in the relevant service's `.env`
+2. Check broker health: `docker compose -f docker-compose-local.yml logs kafka`
+3. Confirm `zookeeper` is healthy first — Kafka depends on it
 
-#### Issue: TTS voice not available for language
-**Symptoms**: 404 error when requesting specific voice
+### Issue: Postgres volume / "no such file or directory" for pg_data
 
-**Solutions**:
-1. List available voices: `curl http://localhost:8088/api/v1/tts/voices`
-2. Verify voice_id exists in voice catalog
-3. Check language is supported by voice: `curl http://localhost:8088/api/v1/tts/voices/language/<lang>`
-4. Use default voice for language if specific voice unavailable
+The default `docker-compose-local.yml` uses a Docker-managed named volume (no host bind
+mount), so this shouldn't occur out of the box. If you see it, a compose override is
+likely using a bind mount — create the host directory referenced in that override's
+`volumes.postgres-data.driver_opts.device` before starting Postgres, e.g.:
 
-### NMT Service Issues
-
-#### Issue: NMT translation quality is poor
-**Symptoms**: Translation is incorrect or nonsensical
-
-**Solutions**:
-1. Verify language pair is supported: `curl http://localhost:8089/api/v1/nmt/models`
-2. Check source language detection (if using auto-detect)
-3. Verify text preprocessing (check for special characters, newlines)
-4. Test with simpler text (single sentence)
-5. Check if script code is needed (e.g., hi_Deva for Hindi)
-6. Review NMT service logs for preprocessing errors
-
-#### Issue: NMT batch processing fails
-**Symptoms**: Request with multiple texts fails
-
-**Solutions**:
-1. Verify batch size <= 90 texts (Triton limitation)
-2. Check total text length is reasonable
-3. Verify all texts are non-empty
-4. Test with single text to isolate issue
-5. Check Triton NMT model capacity
-
-### Frontend Issues
-
-#### Issue: Simple UI shows "API connection error"
-**Symptoms**: Frontend cannot connect to backend
-
-**Solutions**:
-1. Verify API Gateway is running: `curl http://localhost:8080/health`
-2. Check NEXT_PUBLIC_API_URL in frontend/.env
-3. Verify CORS is enabled in API Gateway
-4. Check browser console for detailed error messages
-5. Test API directly with curl to isolate frontend vs backend issue
-
-#### Issue: Audio recording not working
-**Symptoms**: Microphone button does nothing or shows permission error
-
-**Solutions**:
-1. Grant microphone permission in browser
-2. Use HTTPS (some browsers require HTTPS for getUserMedia)
-3. Check browser console for errors
-4. Verify Recorder.js is loaded: check Network tab for /recorder.js
-5. Test in different browser (Chrome, Firefox)
-
-#### Issue: WebSocket streaming not working
-**Symptoms**: Streaming button does nothing or shows connection error
-
-**Solutions**:
-1. Verify ASR/TTS services are running
-2. Check WebSocket URLs in frontend/.env
-3. Verify Socket.IO client version matches server version
-4. Check browser console for WebSocket errors
-5. Test WebSocket connection with standalone client
-
-### Authentication Issues
-
-#### Issue: API key validation fails
-**Symptoms**: All requests return 401 even with valid API key
-
-**Solutions**:
-1. Verify API key exists in database: `docker-compose exec postgres psql -U dhruva_user -d auth_db -c "SELECT * FROM api_keys;"`
-2. Check API key is active: `is_active=true`
-3. Check API key is not expired: `expires_at IS NULL OR expires_at > NOW()`
-4. Verify API key hash matches (use same hashing algorithm)
-5. Clear Redis cache: `docker-compose exec redis redis-cli --no-auth-warning -a <password> FLUSHDB`
-6. Check auth-service logs for validation errors
-
-#### Issue: Rate limiting not working
-**Symptoms**: Can send unlimited requests without 429 errors
-
-**Solutions**:
-1. Verify Redis is running and accessible
-2. Check rate limit configuration in service .env files
-3. Verify RateLimitMiddleware is added to app in main.py
-4. Check Redis for rate limit keys: `docker-compose exec redis redis-cli --no-auth-warning -a <password> KEYS "rate_limit:*"`
-5. Review service logs for rate limiting errors
-
-### Performance Issues
-
-#### Issue: Slow response times
-**Symptoms**: Requests take > 5 seconds
-
-**Solutions**:
-1. Check Triton server load: `curl http://localhost:8000/v2/models/stats`
-2. Verify database connection pool is not exhausted
-3. Check Redis latency: `docker-compose exec redis redis-cli --no-auth-warning -a <password> --latency`
-4. Review service logs for slow queries or processing
-5. Monitor resource usage: `docker stats`
-6. Consider scaling services: `docker-compose up -d --scale asr-service=3`
-
-#### Issue: High memory usage
-**Symptoms**: Services consume excessive RAM, OOM errors
-
-**Solutions**:
-1. Check for memory leaks in service logs
-2. Reduce database connection pool sizes
-3. Configure Docker memory limits in docker-compose.yml
-4. Restart services periodically: `./scripts/restart-service.sh <service>`
-5. Monitor memory usage: `docker stats --no-stream`
-
-### Database Issues
-
-#### Issue: Database disk space full
-**Symptoms**: "No space left on device" errors
-
-**Solutions**:
-1. Check disk usage: `df -h`
-2. Clean old request/result records: `docker-compose exec postgres psql -U dhruva_user -d auth_db -c "SELECT cleanup_old_ai_service_data(30);"`
-3. Vacuum database: `docker-compose exec postgres psql -U dhruva_user -d auth_db -c "VACUUM FULL;"`
-4. Configure data retention policy
-5. Increase disk space or add volume
-
-### Logging and Debugging
-
-#### Viewing Logs
 ```bash
-# All services
-./scripts/logs.sh
-
-# Specific service
-./scripts/logs.sh asr-service
-
-# Follow logs in real-time
-./scripts/logs.sh -f tts-service
-
-# Last 100 lines
-./scripts/logs.sh --tail=100 nmt-service
+mkdir -p /home/ubuntu/ai4i-v/volumes/pg_data
 ```
 
-#### Debugging Service Issues
-```bash
-# Enter service container
-docker-compose exec asr-service /bin/bash
+## Application Service Issues
 
-# Check Python dependencies
-pip list
+### Issue: A service won't start / crashes on startup
 
-# Test database connection
-python -c "import asyncpg; print('OK')"
+**Solutions**:
+1. Confirm it's ready: each service logs `Application startup complete` when healthy.
+   Verify via its Swagger UI: `http://localhost:8081/docs` (auth-service),
+   `http://localhost:8095/docs` (platform-core-service), `http://localhost:8090/docs`
+   (inference-service)
+2. Check its `/health` endpoint:
+   ```bash
+   curl http://localhost:8081/health   # auth-service
+   curl http://localhost:8095/health   # platform-core-service
+   curl http://localhost:8090/health   # inference-service
+   ```
+3. Confirm its dependencies are reachable — Postgres/Redis (see Infrastructure Issues
+   above) and, for platform-core/inference-service, the upstream service URLs:
+   `AUTH_SERVICE_URL=http://localhost:8081` (platform-core's `.env`),
+   `MODEL_MANAGEMENT_SERVICE_URL=http://localhost:8095` (inference-service's `.env`)
+4. Check the terminal running that service directly — there is no separate log file;
+   application logs print to stdout in the terminal where you ran `uvicorn`/`python main.py`
 
-# Test Redis connection
-python -c "import redis; r=redis.Redis(host='redis', port=6379, password='<password>'); print(r.ping())"
-```
+### Issue: Default admin login not working
 
-### Getting Help
+Use the seeded credentials: **Username** `admin`, **Email**
+`admin@ai4inclusion.org`, **Password** the value of `ADMIN_PASSWORD` in your root `.env`.
 
-1. **Check Logs**: Always start with service logs
-2. **Review Documentation**: Check service-specific README.md files
-3. **Search Issues**: Look for similar issues in repository
-4. **Create Issue**: Provide logs, configuration, and steps to reproduce
-5. **Community Support**: Ask in project forums or Slack channel
+If login still fails:
+1. Confirm auth-service is healthy: `curl http://localhost:8081/health`
+2. Re-run migrations to recreate the seeded admin user: `./scripts/migrate.sh all upgrade`
+3. Check auth-service's terminal output for the specific rejection reason (e.g. wrong
+   tenant status, inactive account)
 
+### Issue: Frontend API calls fail (Windows)
+
+**Cause**: the frontend, application services, and Docker must all run inside the **same
+WSL2 environment** so they share one `localhost` network — mixing PowerShell/CMD and WSL
+processes breaks this.
+
+**Fix**: stop anything started outside WSL, open a WSL terminal, and start Docker infra,
+migrations, the Python services, and `npm run dev` all from there. Then verify with the
+three `/health` checks above.
+
+## Inference Issues
+
+All task types (NMT, ASR, TTS, NER, OCR, transliteration, language detection, speaker/
+language/audio diarization, LLM chat) are served by the single `inference-service` — there
+is no separate `asr-service`/`tts-service`/`nmt-service` container to check individually.
+
+### Issue: Inference calls fail with a connection/endpoint error
+
+**Cause**: the target service's `endpoint` field is blank. Seed migrations don't
+automatically populate `TRITON_ENDPOINT_*` values, so every seeded service starts with no
+backend configured.
+
+**Fix**: set the endpoint once the corresponding model server is running, either via
+`PATCH /api/v1/services` (platform-core-service) or by setting the matching
+`TRITON_ENDPOINT_*` variable in the root `.env` before your next fresh migration run. See
+[docs/SETUP_GUIDE.md — Step 10](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md#step-10-configure-inference-service-endpoints-required-if-not-set-before-migrations).
+
+### Issue: 401 on every request
+
+**Solutions**:
+1. Confirm the `Authorization: Bearer <token-or-api-key>` header is present
+2. For a JWT: confirm it hasn't expired (access tokens are short-lived, ~60 min) —
+   use `/auth/refresh`
+3. For an API key: confirm it's active and not expired in auth-service
+4. Check that the gateway can reach auth-service's `/auth/validate` — a forward-auth
+   failure there surfaces as a 401/403 at the gateway regardless of the service behind it
+
+### Issue: 429 Too Many Requests
+
+Rate limiting is enforced by the **APISIX gateway**, not by any service in this
+repository — the limit values are gateway configuration, external to this codebase.
+If you're hitting 429s locally without a gateway in front of the services, check whether
+you're calling through the intended entry point or check the Pay-Per-Use quota state for
+the tenant (`X-Quota-Exhausted` / `X-Budget-Exhausted` response headers indicate a PPU
+quota/budget block rather than a gateway rate limit).
+
+## Where to Look Next
+
+- Full setup + Windows/WSL2 walkthrough: [docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md)
+- Docker Compose container/port reference: [docs/DOCKER-COMPOSE-LOCAL-REFERENCE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/DOCKER-COMPOSE-LOCAL-REFERENCE.md)
+- Architecture and request-flow reference: [docs/architecture/00-overview.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/00-overview.md)
+- File an issue: [GitHub Issues](https://github.com/COSS-India/ai4i-core/issues)
