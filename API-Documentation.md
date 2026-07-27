@@ -1,7 +1,7 @@
 # API Documentation
 
 ## Overview
-Comprehensive API reference for the ASR, TTS, and NMT APIs, served by a single Inference Service behind the API Gateway.
+Comprehensive API reference for the ASR, TTS, NMT, and OpenAI-compatible LLM APIs, served by a single Inference Service behind the API Gateway.
 
 > **Note:** `serviceId`, `model_id`, and `voice_id` in the examples below are placeholders. Real values are UUIDs issued by the service catalog. Fetch the current ones from the listing endpoints (`GET /api/v1/asr/models`, `GET /api/v1/nmt/models`, `GET /api/v1/tts/voices`).
 
@@ -222,6 +222,61 @@ sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStrea
   ]
 }
 ```
+
+## LLM Service API (OpenAI-compatible)
+
+The LLM endpoints follow the **OpenAI API spec**. Unlike the ASR/TTS/NMT tasks — which take a `serviceId` inside `config` — LLM requests carry the **`model`** field, and that value **is** the service identifier (the published service name/ID registered in the service catalog). There is no separate `serviceId` for LLM.
+
+The Inference Service resolves the upstream backend from the `model` value, replaces it with the real upstream model name before forwarding, and enforces tier entitlement (via the `X-Tier-ID` supplied by the gateway) against the service's assigned tiers.
+
+### POST /api/v1/chat/completions
+**Description**: OpenAI-compatible chat completions.
+
+**Request Body**:
+```json
+{
+  "model": "<published-service-id>",
+  "messages": [
+    {"role": "user", "content": "Hello!"}
+  ],
+  "stream": false
+}
+```
+
+**Response** (200 OK): the upstream OpenAI-compatible response, passed through unchanged, e.g.:
+```json
+{
+  "choices": [
+    {"message": {"role": "assistant", "content": "Hello! How can I help?"}}
+  ],
+  "model": "<upstream-model-name>",
+  "usage": {"prompt_tokens": 9, "completion_tokens": 12, "total_tokens": 21}
+}
+```
+
+> Billing uses `usage.total_tokens` for LLM (input + output); the `model` value resolves the service for pay-per-use metering.
+
+**Error Responses**:
+- 401: Invalid or missing API key
+- 403: Service not available for your tier/quota
+- 404: `model` (service) not found or not published
+- 502/503: Upstream LLM unavailable
+
+### POST /api/v1/audio/transcriptions
+**Description**: OpenAI-compatible speech-to-text (transcription in the same language as the audio). `multipart/form-data`.
+
+**Form Fields**:
+- `file`: audio file — flac/mp3/mp4/mpeg/mpga/m4a/ogg/wav/webm, max 25 MB (required)
+- `model`: the published service identifier (required)
+- `language`: ISO-639-1 source language code (optional)
+- `prompt`: text to guide the model's style (optional)
+- `response_format`: one of `json`, `text`, `srt`, `verbose_json`, `vtt` — default `json` (optional)
+- `temperature`: sampling temperature 0.0–1.0 (optional)
+
+**Response** (200 OK): OpenAI-shape body, passed through unchanged (JSON, or plain text when `response_format=text`).
+
+### POST /api/v1/audio/translations
+**Description**: OpenAI-compatible audio → English translation. `multipart/form-data`. Same fields as `/audio/transcriptions` except there is no `language` field (output is always English).
 
 ## Interactive API Documentation
 
