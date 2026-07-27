@@ -61,14 +61,15 @@ infrastructure, AI4I-Core lowers the cost for public institutions and civic orga
 deliver services — education, government information, accessibility tools — in local Indic
 languages rather than only in English. This supports:
 
-- **SDG 4 — Quality Education**: language AI (translation, speech, transliteration) can make
-  educational content available across language barriers.
-- **SDG 9 — Industry, Innovation and Infrastructure**: an open, reusable inference platform
-  that other builders can adopt instead of re-implementing.
-- **SDG 10 — Reduced Inequalities**: reduces the language barrier to digital services for
-  non-English speakers.
-- **SDG 17 — Partnerships for the Goals**: released under a permissive open-source license so
-  it can be adopted and adapted by any organization, in any country, at no license cost.
+- **SDG 8 — Decent Work and Economic Growth**: Language AI services — including ASR, TTS, and
+  NMT — enable voice and text-based applications in Indic languages, supporting broader economic
+  participation for non-English-speaking workforces and communities.
+- **SDG 9 — Industry, Innovation and Infrastructure**: An open, reusable, self-hostable Language
+  AI orchestration platform that institutions can adopt instead of re-implementing, reducing
+  dependency on proprietary AI infrastructure.
+- **SDG 10 — Reduced Inequalities**: Reduces the language barrier to digital services for
+  non-English-speaking communities by providing equal access to Language AI services across all
+  22 Scheduled Languages of India.
 
 ## Architecture
 
