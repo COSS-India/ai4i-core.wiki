@@ -1,20 +1,21 @@
-# AI4I-Core
+# AI4I Orchestrate
 
-**Open-source multi-tenant AI inference platform for Indic languages**
+**Open-source control layer for operating sovereign, multi-tenant Language AI infrastructure**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![GitHub Issues](https://img.shields.io/github/issues/COSS-India/ai4i-core)](https://github.com/COSS-India/ai4i-core/issues)
 [![GitHub Stars](https://img.shields.io/github/stars/COSS-India/ai4i-core)](https://github.com/COSS-India/ai4i-core/stargazers)
 [![GitHub Release](https://img.shields.io/github/v/release/COSS-India/ai4i-core)](https://github.com/COSS-India/ai4i-core/releases)
 
-> A self-hosted reference implementation, not a hosted service — any organization can deploy,
-> operate, and extend it on their own infrastructure.
+> A self-hostable reference implementation, not a hosted service — governments, states, and
+> large organizations can deploy, operate, and extend it on their own infrastructure.
 
 ---
 
 ## Table of Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Relevance to Sustainable Development](#relevance-to-sustainable-development)
 - [Architecture](#architecture)
 - [Core Services](#core-services)
@@ -31,7 +32,7 @@
 - [Contributing](#contributing)
 - [Code of Conduct](#code-of-conduct)
 - [Security Policy](#security-policy)
-- [Demo & Resources](#demo--resources)
+- [Resources](#resources)
 - [Community & Support](#community--support)
 - [License](#license)
 
@@ -39,26 +40,56 @@
 
 ## Overview
 
-**AI4I-Core** is an open-source, **FastAPI**-based platform for deploying multi-tenant
-language-AI services — translation, speech-to-text, text-to-speech, entity recognition, OCR,
-transliteration, language/speaker diarization, and LLM chat — in the Indic-language context.
-It is designed to be forked and self-hosted by governments, research institutions, NGOs, and
-private organizations that need to run these capabilities on their own infrastructure rather
-than depend on a proprietary API.
+**AI4I Orchestrate** is a Digital Public Good that enables governments, states, and large
+organizations to set up and operate sovereign Language AI systems reliably and at scale,
+supporting multilingual NLP and LLMs.
 
-The codebase provides:
+AI4I Orchestrate is the **control layer** that lets organizations operate shared AI
+infrastructure with centralized governance. It sits between AI model providers and AI-powered
+applications, providing a common operational layer to **publish, discover, consume, govern, and
+operate** AI services. The platform centralizes AI access and consumption governance while
+enabling secure logical isolation of institutions, applications, and configurations — together
+with comprehensive metering, service-health monitoring, and operational visibility.
 
-- Backend source for all application services and the reference frontend
-- Docker Compose definitions for local infrastructure
-- Alembic database migrations for every service schema
-- A shared Python library (`libs/ai4i_core`) for logging, observability, and bootstrap concerns
-- Code-anchored architecture documentation — every non-obvious claim links to a source file
+Instead of every application integrating independently with every AI model provider, model
+providers publish their AI services once, applications integrate once with AI4I Orchestrate, and
+organizations govern AI consumption through a single operational layer. This standardizes AI
+service consumption, simplifies application integration, and provides centralized governance,
+metering, and operational visibility across multiple institutions and AI services.
+
+This repository contains the full reference implementation: backend source for all application
+services and the reference frontend, Docker Compose definitions for local infrastructure,
+Alembic database migrations for every service schema, a shared Python library
+(`libs/ai4i_core`), and code-anchored architecture documentation.
+
+## Features
+
+AI4I Orchestrate provides a single operational layer for publishing, governing, and consuming AI
+services across multiple institutions:
+
+- **Service Management** — providers publish AI services once into a central model & service
+  registry; applications discover and consume them through a uniform API. Endpoint validation and
+  a publish/unpublish lifecycle are built in.
+- **Multi-Tenant Governance** — secure logical isolation of institutions, applications, and
+  configurations, with per-tenant data scoping and full tenant lifecycle management.
+- **API Key Management** — issue, scope, and revoke API keys per tenant, with named keys and
+  role/permission scoping.
+- **Access Control (RBAC)** — role-based authorization across all endpoints (roles scoped to
+  their own tenant), backed by OAuth2/JWT authentication.
+- **Pay-Per-Use Metering & Billing** — per-request metering of every AI call, with tiers, quotas,
+  budgets, and usage/spend dashboards; tier entitlement is enforced at inference time.
+- **Multilingual Inference** — NMT, ASR, TTS, NER, OCR, transliteration, language & speaker
+  diarization, and language detection across Indic languages, plus an OpenAI-compatible LLM chat
+  endpoint.
+- **Service Health & Observability** — Prometheus metrics, structured logs, and OpenTelemetry
+  traces for operational visibility across services and tenants.
+- **PII Redaction** — configurable redaction/masking policies for sensitive text.
 
 ## Relevance to Sustainable Development
 
 By making multilingual speech, translation, and text AI available as open, self-hostable
-infrastructure, AI4I-Core lowers the cost for public institutions and civic organizations to
-deliver services — education, government information, accessibility tools — in local Indic
+infrastructure, AI4I Orchestrate lowers the cost for public institutions and civic organizations
+to deliver services — education, government information, accessibility tools — in local Indic
 languages rather than only in English. This supports:
 
 - **SDG 8 — Decent Work and Economic Growth**: Language AI services — including ASR, TTS, and
@@ -78,7 +109,7 @@ production; a Next.js dev-server proxy in local development), sharing a PostgreS
 plane. Inference trace spans flow out on a separate observability lane so they never touch the
 business-data path.
 
-![Architecture overview](https://github.com/COSS-India/ai4i-core/blob/master/docs/images/architecture.png)
+![Architecture overview](https://raw.githubusercontent.com/COSS-India/ai4i-core/master/docs/images/architecture.png)
 
 > **Solid** arrows = request / business-data path; **dotted** = cache and the telemetry lane.
 > Every external request is authorized at the gateway via auth-service `/auth/validate`
@@ -86,7 +117,7 @@ business-data path.
 > downstream service trusts.
 
 Full diagrams (system, request sequence, telemetry lane) and code references:
-**[docs/architecture/00-overview.md](https://github.com/COSS-India/ai4i-core/tree/master/docs/architecture/00-overview.md)**.
+**[docs/architecture/00-overview.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/00-overview.md)**.
 
 ## Core Services
 
@@ -95,15 +126,14 @@ The AI/ML capabilities (NMT, ASR, TTS, NER, OCR, …) are **consolidated into a 
 
 | Service | Port | Database | Purpose | Docs |
 |---|---|---|---|---|
-| **auth-service** | `8081` | PostgreSQL `ai4iplatform_auth` | AuthN/AuthZ, users, tenants, RBAC, API keys, OAuth2; issues & validates JWTs | [README](../services/auth-service/README.md) · [Architecture](./architecture/01-auth-service.md) |
-| **platform-core-service** | `8095` | PostgreSQL `ai4iplatform_core` | Model & service registry, PII redaction policy, alerting, telemetry (trace) query | [README](../services/platform-core-service/README.md) · [Architecture](./architecture/02-platform-core-service.md) |
-| **inference-service** | `8090` | stateless | Unified inference orchestration over Triton / OpenAI-compatible backends | [README](../services/inference-service/README.md) · [Architecture](./architecture/03-inference-service.md) |
+| **auth-service** | `8081` | PostgreSQL `ai4iplatform_auth` | AuthN/AuthZ, users, tenants, RBAC, API keys, OAuth2; issues & validates JWTs | [README](https://github.com/COSS-India/ai4i-core/blob/master/services/auth-service/README.md) · [Architecture](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/01-auth-service.md) |
+| **platform-core-service** | `8095` | PostgreSQL `ai4iplatform_core` | Model & service registry, endpoint validation, PII redaction policy, Pay-Per-Use (tiers, quotas, budgets, usage/spend), telemetry (trace) query | [README](https://github.com/COSS-India/ai4i-core/blob/master/services/platform-core-service/README.md) · [Architecture](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md) |
+| **inference-service** | `8090` | stateless | Unified inference orchestration over Triton / OpenAI-compatible backends | [README](https://github.com/COSS-India/ai4i-core/blob/master/services/inference-service/README.md) · [Architecture](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/03-inference-service.md) |
 
 ### Inference tasks
 
 All inference tasks share one unified endpoint `POST /api/v1/inference` (routed by
-`task_type`), each also exposed as a per-task alias `POST /api/v1/{task}/inference`. LLM chat
-uses an OpenAI-compatible `POST /api/v1/chat/completions`.
+`task_type`), each also exposed as a per-task alias `POST /api/v1/{task}/inference`.
 
 | Task | `task_type` | Endpoint |
 |---|---|---|
@@ -117,15 +147,23 @@ uses an OpenAI-compatible `POST /api/v1/chat/completions`.
 | Audio Language Detection | `AUDIO_LANGUAGE_DETECTION` | `/api/v1/audio-lang-detection/inference` |
 | Speaker Diarization | `SPEAKER_DIARIZATION` | `/api/v1/speaker-diarization/inference` |
 | Language Diarization | `LANGUAGE_DIARIZATION` | `/api/v1/language-diarization/inference` |
-| LLM Chat | — | `/api/v1/chat/completions` |
+
+**LLM chat** is served separately through an **OpenAI-compatible** endpoint,
+`POST /api/v1/chat/completions` (and the audio variants `/api/v1/audio/transcriptions` and
+`/api/v1/audio/translations`) — it is not a unified-inference `task_type`. See the
+[API Documentation](API-Documentation#llm-service-api-openai-compatible) for the request
+contract.
 
 PII detection/redaction is served by **platform-core-service** (`/api/v1/pii/*`), not the
-inference service — see [https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md).
+inference service — see
+[docs/architecture/02-platform-core-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md).
 
 ### Frontend
 
-**Simple UI** (`frontend/simple-ui`, port `3000`) — a reference web client built with
-**Next.js**, **React**, and **TypeScript** for exercising every service's APIs.
+**Simple UI** (`frontend/simple-ui`, port `3000`) — the reference web client, built with
+**Next.js**, **React**, and **TypeScript**. It is the operator/tenant console for the platform:
+managing services and API keys, administering tenants and users, running inference against
+published services, and viewing usage & spend dashboards.
 
 ## Technology Stack
 
@@ -137,7 +175,8 @@ inference service — see [https://github.com/COSS-India/ai4i-core/blob/master/d
 | Frontend | Next.js, React, TypeScript |
 | Gateway | APISIX (production; external to this repo) |
 | Telemetry transport | Kafka + Zookeeper |
-| Observability | OpenSearch + Dashboards, Fluent Bit, Prometheus, Grafana, Alertmanager |
+| Observability | OpenSearch + Dashboards, Fluent Bit, Prometheus, Grafana |
+| Email (transactional) | SMTP (Amazon SES in the reference deployment; any SMTP relay works) |
 | Local orchestration | Docker Compose (`docker-compose-local.yml`) |
 
 ## Getting Started
@@ -156,7 +195,7 @@ cd ai4i-core
 # 3. Start infrastructure
 docker compose -f docker-compose-local.yml up -d postgres redis kafka zookeeper
 
-# 4. Run database migrations — see [docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md), Step 5
+# 4. Run database migrations — see docs/SETUP_GUIDE.md, Step 5
 
 # 5. Run each application service natively (separate terminals)
 cd services/auth-service          && pip install -r requirements.txt && uvicorn app.main:app --port 8081
@@ -167,7 +206,8 @@ cd services/inference-service     && pip install -r requirements.txt && python m
 cd frontend/simple-ui && npm install && npm run dev                                              # :3000
 ```
 
-Full walkthrough, including Windows/WSL2 setup: **[docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md)**.
+Full walkthrough, including Windows/WSL2 setup:
+**[docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md)**.
 
 ### Prerequisites
 
@@ -185,19 +225,22 @@ Full walkthrough, including Windows/WSL2 setup: **[docs/SETUP_GUIDE.md](https://
 | platform-core-service architecture | [docs/architecture/02-platform-core-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md) |
 | inference-service architecture | [docs/architecture/03-inference-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/03-inference-service.md) |
 | Local setup guide | [docs/SETUP_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/SETUP_GUIDE.md) |
+| End-to-end setup guide | [docs/END-TO-END-SETUP-GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/END-TO-END-SETUP-GUIDE.md) |
 | Codebase orientation | [docs/CODEBASE_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/CODEBASE_GUIDE.md) |
+| Tracing & observability (local) | [docs/TRACING-OBSERVABILITY-LOCAL-SETUP.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/TRACING-OBSERVABILITY-LOCAL-SETUP.md) |
 | Third-party open-source licenses | [docs/THIRD_PARTY_LICENSES.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/THIRD_PARTY_LICENSES.md) |
-| PII data inventory (privacy/DPG review) | [docs/compliance/PII_DATA_INVENTORY.md](./compliance/PII_DATA_INVENTORY.md) |
+| DPG documentation | [docs/compliance/DPG_DOCUMENTATION.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/compliance/DPG_DOCUMENTATION.md) |
+| PII data inventory (privacy/DPG review) | [docs/compliance/PII_DATA_INVENTORY.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/compliance/PII_DATA_INVENTORY.md) |
 | Contribution guidelines | [CONTRIBUTING.md](https://github.com/COSS-India/ai4i-core/blob/master/CONTRIBUTING.md) |
 | Code of Conduct | [CODE_OF_CONDUCT.MD](https://github.com/COSS-India/ai4i-core/blob/master/CODE_OF_CONDUCT.MD) |
-| Release process & versioning | [RELEASE.md](https://github.com/COSS-India/ai4i-core/releases) |
-| Change history | [CHANGELOG.md](../CHANGELOG.md) |
+| Release process & versioning | [RELEASE.md](https://github.com/COSS-India/ai4i-core/blob/master/RELEASE.md) |
+| Change history | [CHANGELOG.md](https://github.com/COSS-India/ai4i-core/blob/master/CHANGELOG.md) |
 
 ## Data Privacy, Security & Do-No-Harm
 
-AI4I-Core is a **self-hosted** platform: the deploying organization is the data controller and
-is responsible for regulatory compliance in its own jurisdiction. The architecture provides
-built-in controls the operator builds on:
+AI4I Orchestrate is a **self-hosted** platform: the deploying organization is the data
+controller and is responsible for regulatory compliance in its own jurisdiction. The
+architecture provides built-in controls the operator builds on:
 
 | Control | Implementation |
 |---|---|
@@ -215,8 +258,9 @@ metrics and trace metadata are retained.
 
 A full inventory of every PII field the platform collects, where it is stored, and its
 retention is maintained in
-**[docs/compliance/PII_DATA_INVENTORY.md](./compliance/PII_DATA_INVENTORY.md)**. That review
-is intentionally candid about current gaps operators should close before production use:
+**[docs/compliance/PII_DATA_INVENTORY.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/compliance/PII_DATA_INVENTORY.md)**.
+That review is intentionally candid about current gaps operators should close before production
+use:
 
 - No bundled privacy policy — the platform provides the mechanisms; the operator must publish
   the policy for its own deployment.
@@ -227,7 +271,7 @@ is intentionally candid about current gaps operators should close before product
 Operators deploying in India should review obligations under the **Digital Personal Data
 Protection Act, 2023 (DPDPA)** and the **IT Act, 2000 / SPDI Rules, 2011**; operators handling
 EU data subjects should review **GDPR** data-subject-rights obligations. See
-[docs/architecture/00-overview.md — Regulatory Compliance & Privacy](./architecture/00-overview.md#regulatory-compliance--privacy)
+[docs/architecture/00-overview.md — Regulatory Compliance & Privacy](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/00-overview.md#regulatory-compliance--privacy)
 for detail.
 
 ## Open Licensing & Ownership
@@ -246,7 +290,7 @@ for detail.
 
 ## Platform Independence
 
-AI4I-Core has no mandatory dependency on a proprietary platform:
+AI4I Orchestrate has no mandatory dependency on a proprietary platform:
 
 - Runs on any Linux/macOS host (or Windows via WSL2) with Docker and Python — no cloud-specific
   services required.
@@ -257,33 +301,39 @@ AI4I-Core has no mandatory dependency on a proprietary platform:
 - All persistent state lives in standard **PostgreSQL** and **Redis** — no proprietary database
   format.
 
+**Third-party service in the reference deployment:** transactional email (verification and
+notifications) is sent over **SMTP**, configured for **Amazon SES**
+(`email-smtp.<region>.amazonaws.com`) in the reference environment. This is not mandatory —
+`EMAIL_PROVIDER=smtp` works with any SMTP relay (SendGrid, Mailgun, or a self-hosted server), and
+a `console` fallback is provided for local development. No other proprietary or cloud-specific
+service is required to run the platform.
+
 ## Data Portability
 
 - Application data lives in standard PostgreSQL schemas, exportable with standard `pg_dump` /
   SQL tooling — no proprietary export format.
 - Logs and traces are stored in OpenSearch indices (`logs-*`, `traces-*`) and are queryable and
   exportable via the standard OpenSearch API.
-- The [PII data inventory](./compliance/PII_DATA_INVENTORY.md) documents exactly which tables
-  and indices hold which data, as the starting point for an operator building export/erasure
-  tooling for their own data-subject-rights obligations.
+- The [PII data inventory](https://github.com/COSS-India/ai4i-core/blob/master/docs/compliance/PII_DATA_INVENTORY.md) documents exactly which
+  tables and indices hold which data, as the starting point for an operator building
+  export/erasure tooling for their own data-subject-rights obligations.
 
 ## Monitoring & Observability
 
-- **Metrics** — every service exposes Prometheus metrics, visualized in Grafana, alerted via
-  Alertmanager.
+- **Metrics** — every service exposes Prometheus metrics, visualized in Grafana.
 - **Logs** — structured JSON logs, shipped by Fluent Bit to OpenSearch.
 - **Traces** — inference-service emits OpenTelemetry spans; they flow Kafka → Fluent Bit →
   OpenSearch `traces-*`, queried through platform-core's `/telemetry/traces/search`.
-
-![Observability pipeline](./images/observability.png)
+- **Usage & spend** — per-tenant, per-service metering is recorded by the Pay-Per-Use pipeline
+  and surfaced in usage/spend dashboards.
 
 ## Releases & Versioning
 
-AI4I-Core follows **[Semantic Versioning](https://semver.org/)**
+AI4I Orchestrate follows **[Semantic Versioning](https://semver.org/)**
 (`MAJOR.MINOR.PATCH`), tracked via Git tags, with release notes published on
 [GitHub Releases](https://github.com/COSS-India/ai4i-core/releases). The shared library
 (`ai4i-core` on PyPI) is versioned independently. See **[RELEASE.md](https://github.com/COSS-India/ai4i-core/blob/master/RELEASE.md)** for the
-branching model and release process, and **[CHANGELOG.md](../CHANGELOG.md)** for the
+branching model and release process, and **[CHANGELOG.md](https://github.com/COSS-India/ai4i-core/blob/master/CHANGELOG.md)** for the
 per-version history of notable changes.
 
 ## Roadmap
@@ -294,7 +344,7 @@ and milestones):
 - Self-service data export and erasure tooling to reduce operator DPDPA/GDPR implementation burden
 - Additional OAuth2/SSO providers beyond Google
 - Expanded model coverage and benchmark reporting in the model registry
-- Continued platform-wide security hardening (see [CHANGELOG.md](../CHANGELOG.md) for the ongoing track record)
+- Continued platform-wide security hardening (see [CHANGELOG.md](https://github.com/COSS-India/ai4i-core/blob/master/CHANGELOG.md) for the ongoing track record)
 
 ## Contributing
 
@@ -320,26 +370,19 @@ To report a security vulnerability, please use
 [GitHub Security Advisories](https://github.com/COSS-India/ai4i-core/security/advisories) for
 private disclosure rather than filing a public issue. The project maintains an active security
 track record — dependency and static-analysis findings (Snyk, SonarQube) are triaged and
-remediated as part of the regular release cycle; see [CHANGELOG.md](../CHANGELOG.md) for
+remediated as part of the regular release cycle; see [CHANGELOG.md](https://github.com/COSS-India/ai4i-core/blob/master/CHANGELOG.md) for
 recent examples.
 
-## Demo & Resources
+## Resources
 
-### Demo Video
-
-- **AI4I 10th Feb 2026 Release** — [youtu.be/DuBQsU_DINY](https://youtu.be/DuBQsU_DINY)
-- **AI4I-Orchestrate V0.2** — [youtube.com/watch?v=imGN0sT_YoE](https://www.youtube.com/watch?v=imGN0sT_YoE)
-
-### Test Cases
-
-- [Test case repository (Google Drive)](https://drive.google.com/drive/folders/1RKDyEHJge8RqfbtlXDQ4Mqok2Y_Nfkbc?usp=share_link)
+- **Test cases** — [QA test-case repository (Google Drive)](https://drive.google.com/drive/folders/1RKDyEHJge8RqfbtlXDQ4Mqok2Y_Nfkbc?usp=share_link)
 
 ## Community & Support
 
 This is a community-supported open-source project with no commercial SLA:
 
 - **Issues & feature requests**: [GitHub Issues](https://github.com/COSS-India/ai4i-core/issues)
-- **Documentation**: the [`docs/`](.) directory
+- **Documentation**: the [`docs/`](https://github.com/COSS-India/ai4i-core/tree/master/docs) directory in the repository
 - **Debugging**: infrastructure logs via `docker compose -f docker-compose-local.yml logs <service>`;
   application-service logs appear in the terminal running each service; check each service's
   `/health` endpoint
