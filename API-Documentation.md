@@ -366,10 +366,9 @@ All services return consistent error responses:
 ## Supported Languages
 
 Language support is **per model/service** — each registered service declares the languages it
-handles (its `languages` field), so there is no single set supported by *every* service. What the
-platform **registry accepts** is defined by `SupportedLanguagesEnum`: English plus Indic languages
-(the ULCA code list), with `mixed`/`unknown`; any non-Indic code (fr, de, zh, …) is rejected at
-model create/update (AI4IDS-2478).
+handles (its `languages` field), so there is no single set supported by *every* service. The
+platform accepts **English plus Indic (Indian) language codes**; other languages (e.g. French,
+German, Chinese) are not supported and are rejected when a model is registered.
 
 Scheduled (8th Schedule) languages accepted: Assamese (as), Bengali (bn), Bodo (brx), Dogri (doi),
 Gujarati (gu), Hindi (hi), Kannada (kn), Kashmiri (ks), Konkani (kok), Maithili (mai),
