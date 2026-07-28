@@ -42,7 +42,7 @@
 
 **AI4I Orchestrate** is a Digital Public Good that enables governments, states, and large
 organizations to set up and operate sovereign Language AI systems reliably and at scale,
-supporting multilingual NLP and LLMs.
+supporting multilingual NLP and LLM capabilities.
 
 AI4I Orchestrate is the **control layer** that lets organizations operate shared AI
 infrastructure with centralized governance. It sits between AI model providers and AI-powered
