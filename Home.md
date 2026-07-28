@@ -375,6 +375,7 @@ recent examples.
 
 ## Resources
 
+- **Demos & videos** — [AI for Inclusion on YouTube](https://www.youtube.com/@ai4inclusion)
 - **Test cases** — [QA test-case repository (Google Drive)](https://drive.google.com/drive/folders/1RKDyEHJge8RqfbtlXDQ4Mqok2Y_Nfkbc?usp=share_link)
 
 ## Community & Support
