@@ -84,9 +84,8 @@ services across multiple institutions:
   endpoint.
 - **Service Health & Observability** — Prometheus metrics, structured logs, and OpenTelemetry
   traces for operational visibility across services and tenants.
-- **Management Console (Web UI)** — a reference web client (Next.js / React / TypeScript) that
-  serves as the operator and tenant console: manage tenants, API keys, models, and services, run
-  try-it inference for every task, and view usage & spend dashboards, logs, and traces.
+- **Frontend** — a unified interface through which Admins perform core platform functions —
+  registration, onboarding, and configuration — in a governed environment.
 
 ## Relevance to Sustainable Development
 
