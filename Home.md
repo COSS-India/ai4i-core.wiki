@@ -83,7 +83,6 @@ services across multiple institutions:
   endpoint.
 - **Service Health & Observability** — Prometheus metrics, structured logs, and OpenTelemetry
   traces for operational visibility across services and tenants.
-- **PII Redaction** — configurable redaction/masking policies for sensitive text.
 
 ## Relevance to Sustainable Development
 
