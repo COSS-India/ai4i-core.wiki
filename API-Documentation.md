@@ -1,9 +1,9 @@
 # API Documentation
 
 ## Overview
-Comprehensive API reference for the ASR, TTS, NMT, and OpenAI-compatible LLM APIs, served by a single Inference Service behind the API Gateway.
+Comprehensive API reference for the Inference Service — a single service behind the API Gateway exposing every language-AI task: NMT, ASR, TTS, NER, OCR, transliteration, language & audio-language detection, speaker & language diarization, and an OpenAI-compatible LLM chat API.
 
-> **Note:** `serviceId`, `model_id`, and `voice_id` in the examples below are placeholders. Real values are UUIDs issued by the service catalog. Fetch the current ones from the listing endpoints (`GET /api/v1/asr/models`, `GET /api/v1/nmt/models`, `GET /api/v1/tts/voices`).
+> **Note:** `serviceId` in the examples is a placeholder. Real values are the **published service IDs** from the platform's service catalog — fetch them from `GET /api/v1/services` on the platform-core service. Only published services can be used for inference.
 
 ## Base URLs
 All API calls go through the API Gateway. ASR, TTS, and NMT are task types served by one Inference Service behind the gateway. Endpoint paths are identical on local and hosted deployments; only the host changes (the gateway config differs: nginx locally, APISIX on infra).
