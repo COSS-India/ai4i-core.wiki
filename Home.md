@@ -84,6 +84,8 @@ services across multiple institutions:
   endpoint.
 - **Service Health & Observability** — Prometheus metrics, structured logs, and OpenTelemetry
   traces for operational visibility across services and tenants.
+- **Traceability** — end-to-end request tracing linking a request from Institution/Application
+  through Authentication, Routing, and Metering, for audit, debugging, and accountability.
 - **Frontend** — a unified interface through which Admins perform core platform functions —
   registration, onboarding, and configuration — in a governed environment.
 
