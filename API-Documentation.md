@@ -278,6 +278,41 @@ The Inference Service resolves the upstream backend from the `model` value, repl
 ### POST /api/v1/audio/translations
 **Description**: OpenAI-compatible audio → English translation. `multipart/form-data`. Same fields as `/audio/transcriptions` except there is no `language` field (output is always English).
 
+## Other Inference Tasks (NER, OCR, Transliteration, Detection, Diarization)
+
+Beyond ASR, TTS, NMT, and LLM, the Inference Service exposes the **same request envelope** for every
+remaining task type. All non-LLM tasks share one shape — an input array (keyed by modality) plus a
+`config` carrying `serviceId` — and return `{ "output": [ ... ] }`. Call the unified
+`POST /api/v1/inference` with `task_type`, or the per-task alias `POST /api/v1/{task}/inference`.
+The current task list is served by `GET /api/v1/inference/tasks`, and the authoritative
+request/response schema for each lives in Swagger (`/inference/docs`).
+
+| Task | Alias endpoint | `task_type` | Input key | Notable output |
+|---|---|---|---|---|
+| NER | `/api/v1/ner/inference` | `NER` | `input[].source` (text) | `output[].nerPrediction` |
+| OCR | `/api/v1/ocr/inference` | `OCR` | `image[].imageContent` (base64) | `output[].source` (extracted text) |
+| Transliteration | `/api/v1/transliteration/inference` | `TRANSLITERATION` | `input[].source` (text) | `output[].target` |
+| Language Detection | `/api/v1/language-detection/inference` | `LANGUAGE_DETECTION` | `input[].source` (text) | detected language per item |
+| Audio Language Detection | `/api/v1/audio-lang-detection/inference` | `AUDIO_LANGUAGE_DETECTION` | `audio[].audioContent` (base64) | detected language per clip |
+| Speaker Diarization | `/api/v1/speaker-diarization/inference` | `SPEAKER_DIARIZATION` | `audio[].audioContent` (base64) | speaker-segmented turns |
+| Language Diarization | `/api/v1/language-diarization/inference` | `LANGUAGE_DIARIZATION` | `audio[].audioContent` (base64) | language-segmented turns |
+
+**Example (NER):**
+```json
+POST /api/v1/ner/inference
+{
+  "input": [{"source": "Barack Obama visited Delhi."}],
+  "config": {
+    "serviceId": "<published-service-id>",
+    "language": {"sourceLanguage": "en"}
+  }
+}
+```
+
+Text tasks use `input[].source`; image tasks (OCR) use `image[].imageContent`; audio tasks use
+`audio[].audioContent` — otherwise the envelope (`config.serviceId`, `config.language`) is identical
+to the ASR/TTS/NMT examples above.
+
 ## Interactive API Documentation
 
 The platform is three FastAPI services, each auto-serving a live OpenAPI 3.x spec and interactive
@@ -330,5 +365,17 @@ All services return consistent error responses:
 
 ## Supported Languages
 
-All services support 22+ Indian languages:
-- English (en), Hindi (hi), Tamil (ta), Telugu (te), Kannada (kn), Malayalam (ml), Bengali (bn), Gujarati (gu), Marathi (mr), Punjabi (pa), Oriya (or), Assamese (as), Urdu (ur), Sanskrit (sa), Kashmiri (ks), Nepali (ne), Sindhi (sd), Konkani (kok), Dogri (doi), Maithili (mai), Bodo (brx), Manipuri (mni)
+Language support is **per model/service** — each registered service declares the languages it
+handles (its `languages` field), so there is no single set supported by *every* service. What the
+platform **registry accepts** is defined by `SupportedLanguagesEnum`: English plus Indic languages
+(the ULCA code list), with `mixed`/`unknown`; any non-Indic code (fr, de, zh, …) is rejected at
+model create/update (AI4IDS-2478).
+
+Scheduled (8th Schedule) languages accepted: Assamese (as), Bengali (bn), Bodo (brx), Dogri (doi),
+Gujarati (gu), Hindi (hi), Kannada (kn), Kashmiri (ks), Konkani (kok), Maithili (mai),
+Malayalam (ml), Manipuri (mni), Marathi (mr), Nepali (ne), Odia (or), Punjabi (pa), Sanskrit (sa),
+Santali (sat), Sindhi (sd), Tamil (ta), Telugu (te), Urdu (ur) — plus **English (en)** and further
+Indic languages (e.g. Bhojpuri, Awadhi, Magahi, Marwari, Tulu, Khasi, Garo, Mizo).
+
+For exactly which languages a given service supports, check that service's `languages` field in the
+service catalog.
