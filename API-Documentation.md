@@ -280,15 +280,33 @@ The Inference Service resolves the upstream backend from the `model` value, repl
 
 ## Interactive API Documentation
 
-The Inference Service provides a single interactive Swagger UI:
-- **Local**: http://localhost:8090/docs
-- **Sandbox**: https://sandbox.ai4inclusion.org/inference/docs
+The platform is three FastAPI services, each auto-serving a live OpenAPI 3.x spec and interactive
+docs at runtime (no static spec files to maintain): **Swagger UI** at `/docs`, **ReDoc** at
+`/redoc`. On the sandbox instance these are exposed through the gateway under a per-service prefix;
+locally each service serves them directly on its own port.
+
+| Service | Swagger UI — Sandbox | Swagger UI — Local |
+|---|---|---|
+| Auth | https://sandbox.ai4inclusion.org/auth/docs | http://localhost:8081/docs |
+| Platform Core | https://sandbox.ai4inclusion.org/platform-core/docs | http://localhost:8095/docs |
+| Inference | https://sandbox.ai4inclusion.org/inference/docs | http://localhost:8090/docs |
+
+ReDoc is available at the same URLs with `/redoc` in place of `/docs`.
 
 ## OpenAPI Specifications
 
-Download the Inference Service OpenAPI JSON spec:
-- **Local**: http://localhost:8090/openapi.json
-- **Sandbox**: https://sandbox.ai4inclusion.org/inference/openapi.json
+Raw OpenAPI 3.x JSON per service:
+
+| Service | Spec — Sandbox | Spec — Local |
+|---|---|---|
+| Auth | https://sandbox.ai4inclusion.org/auth/openapi.json | http://localhost:8081/openapi.json |
+| Platform Core | https://sandbox.ai4inclusion.org/platform-core/openapi.json | http://localhost:8095/openapi.json |
+| Inference | https://sandbox.ai4inclusion.org/inference/openapi.json | http://localhost:8090/openapi.json |
+
+All inference tasks (NMT, ASR, TTS, NER, OCR, transliteration, language/audio-language detection,
+speaker/language diarization) live under the **Inference** service: unified `POST /api/v1/inference`
+(routed by `task_type`) with per-task aliases (e.g. `/api/v1/nmt/inference`), LLM chat at
+`POST /api/v1/chat/completions`, and the live task list at `GET /api/v1/inference/tasks`.
 
 ## Error Response Format
 
