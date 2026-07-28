@@ -126,7 +126,7 @@ The AI/ML capabilities (NMT, ASR, TTS, NER, OCR, …) are **consolidated into a 
 | Service | Port | Database | Purpose | Docs |
 |---|---|---|---|---|
 | **auth-service** | `8081` | PostgreSQL `ai4iplatform_auth` | AuthN/AuthZ, users, tenants, RBAC, API keys, OAuth2; issues & validates JWTs | [README](https://github.com/COSS-India/ai4i-core/blob/master/services/auth-service/README.md) · [Architecture](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/01-auth-service.md) |
-| **platform-core-service** | `8095` | PostgreSQL `ai4iplatform_core` | Model & service registry, endpoint validation, PII redaction policy, Pay-Per-Use (tiers, quotas, budgets, usage/spend), telemetry (trace) query | [README](https://github.com/COSS-India/ai4i-core/blob/master/services/platform-core-service/README.md) · [Architecture](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md) |
+| **platform-core-service** | `8095` | PostgreSQL `ai4iplatform_core` | Model & service registry, endpoint validation, Pay-Per-Use (tiers, quotas, budgets, usage/spend), telemetry (trace) query | [README](https://github.com/COSS-India/ai4i-core/blob/master/services/platform-core-service/README.md) · [Architecture](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md) |
 | **inference-service** | `8090` | stateless | Unified inference orchestration over Triton / OpenAI-compatible backends | [README](https://github.com/COSS-India/ai4i-core/blob/master/services/inference-service/README.md) · [Architecture](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/03-inference-service.md) |
 
 ### Inference tasks
@@ -152,10 +152,6 @@ All inference tasks share one unified endpoint `POST /api/v1/inference` (routed 
 `/api/v1/audio/translations`) — it is not a unified-inference `task_type`. See the
 [API Documentation](API-Documentation#llm-service-api-openai-compatible) for the request
 contract.
-
-PII detection/redaction is served by **platform-core-service** (`/api/v1/pii/*`), not the
-inference service — see
-[docs/architecture/02-platform-core-service.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/02-platform-core-service.md).
 
 ### Frontend
 
@@ -246,7 +242,6 @@ architecture provides built-in controls the operator builds on:
 | Password security | Argon2id hashing with per-user salt |
 | Token signing | RS256 JWTs with rotating keys and a JWKS endpoint |
 | Tenant isolation | Per-tenant data scoping; roles scoped to their own tenant |
-| PII handling | Configurable redaction policies (`REDACT`, `MASK`, `REDACT_TAG`) for healthcare, financial, logistics, and education contexts |
 | Secrets management | All credentials injected via environment variables; none committed to source |
 | Transport security | TLS terminated at the gateway; internal services isolated on a private network |
 | Audit trail | Structured JSON logs and OpenTelemetry trace spans shipped to OpenSearch |

@@ -45,7 +45,7 @@ flowchart TB
 | Service | Port | Database | Responsibility |
 |---|---|---|---|
 | **auth-service** | `8081` | `ai4iplatform_auth` | AuthN/AuthZ, users, tenants, RBAC (5 roles), API keys, OAuth2 (Google); the only service that issues/verifies JWTs (RS256); backs the gateway's `/auth/validate` forward-auth check |
-| **platform-core-service** | `8095` | `ai4iplatform_core` | Model & service registry, endpoint validation, PII redaction policy, telemetry trace query (`/telemetry/traces/search` over OpenSearch), Pay-Per-Use (tiers, quotas, budgets, usage/spend) |
+| **platform-core-service** | `8095` | `ai4iplatform_core` | Model & service registry, endpoint validation, telemetry trace query (`/telemetry/traces/search` over OpenSearch), Pay-Per-Use (tiers, quotas, budgets, usage/spend) |
 | **inference-service** | `8090` | stateless (no business DB) | Unified polymorphic inference over Triton / OpenAI-compatible backends; the only service that emits OpenTelemetry trace spans |
 
 A fourth, non-HTTP component consumes billing events asynchronously:
