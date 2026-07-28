@@ -231,7 +231,7 @@ Full walkthrough, including Windows/WSL2 setup:
 | End-to-end setup guide | [docs/END-TO-END-SETUP-GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/END-TO-END-SETUP-GUIDE.md) |
 | Codebase orientation | [docs/CODEBASE_GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/CODEBASE_GUIDE.md) |
 | Tracing & observability (local) | [docs/TRACING-OBSERVABILITY-LOCAL-SETUP.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/TRACING-OBSERVABILITY-LOCAL-SETUP.md) |
-| QA / test documentation | [Google Drive folder](https://drive.google.com/drive/folders/1iD13GoIaVXdrc4pY5Tl3Q66If1uVhDWy?usp=sharing) |
+| QA / test documentation | [Google Drive folder](https://drive.google.com/drive/folders/1iD13GoIaVXdrc4pY5Tl3Q66If1uVhDWy) |
 | Third-party open-source licenses | [docs/THIRD_PARTY_LICENSES.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/THIRD_PARTY_LICENSES.md) |
 | DPG documentation | [docs/compliance/DPG_DOCUMENTATION.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/compliance/DPG_DOCUMENTATION.md) |
 | PII data inventory (privacy/DPG review) | [docs/compliance/PII_DATA_INVENTORY.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/compliance/PII_DATA_INVENTORY.md) |
