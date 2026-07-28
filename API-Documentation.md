@@ -6,9 +6,9 @@ Comprehensive API reference for the ASR, TTS, NMT, and OpenAI-compatible LLM API
 > **Note:** `serviceId`, `model_id`, and `voice_id` in the examples below are placeholders. Real values are UUIDs issued by the service catalog. Fetch the current ones from the listing endpoints (`GET /api/v1/asr/models`, `GET /api/v1/nmt/models`, `GET /api/v1/tts/voices`).
 
 ## Base URLs
-All API calls go through the API Gateway. ASR, TTS, and NMT are task types served by one Inference Service behind the gateway. Endpoint paths are identical on local and sandbox; only the host changes (the gateway config differs: nginx locally, APISIX on infra).
+All API calls go through the API Gateway. ASR, TTS, and NMT are task types served by one Inference Service behind the gateway. Endpoint paths are identical on local and hosted deployments; only the host changes (the gateway config differs: nginx locally, APISIX on infra).
 
-- **API Gateway** (use this): `http://localhost:8080` (local) / `https://sandbox.ai4inclusion.org` (sandbox)
+- **API Gateway** (use this): `http://localhost:8080` (local) / `https://YOUR-GATEWAY-HOST` (hosted)
 - **Inference Service**: `http://localhost:8090` (direct access, local dev only; serves ASR, TTS, NMT and other tasks)
 
 ## Authentication
@@ -92,7 +92,7 @@ Authorization: Bearer YOUR_API_KEY
 ```python
 import socketio
 sio = socketio.Client()
-sio.connect('https://sandbox.ai4inclusion.org/socket.io/asr?serviceId=<published-service-id>&language=en&samplingRate=16000&apiKey=YOUR_API_KEY')
+sio.connect('https://YOUR-GATEWAY-HOST/socket.io/asr?serviceId=<published-service-id>&language=en&samplingRate=16000&apiKey=YOUR_API_KEY')
 sio.emit('start')
 sio.emit('data', {'audioData': audio_bytes, 'isSpeaking': True, 'disconnectStream': False})
 ```
@@ -282,14 +282,14 @@ The Inference Service resolves the upstream backend from the `model` value, repl
 
 The platform is three FastAPI services, each auto-serving a live OpenAPI 3.x spec and interactive
 docs at runtime (no static spec files to maintain): **Swagger UI** at `/docs`, **ReDoc** at
-`/redoc`. On the sandbox instance these are exposed through the gateway under a per-service prefix;
+`/redoc`. On a hosted deployment these are exposed through the gateway under a per-service prefix;
 locally each service serves them directly on its own port.
 
-| Service | Swagger UI — Sandbox | Swagger UI — Local |
+| Service | Swagger UI — Hosted | Swagger UI — Local |
 |---|---|---|
-| Auth | https://sandbox.ai4inclusion.org/auth/docs | http://localhost:8081/docs |
-| Platform Core | https://sandbox.ai4inclusion.org/platform-core/docs | http://localhost:8095/docs |
-| Inference | https://sandbox.ai4inclusion.org/inference/docs | http://localhost:8090/docs |
+| Auth | https://YOUR-GATEWAY-HOST/auth/docs | http://localhost:8081/docs |
+| Platform Core | https://YOUR-GATEWAY-HOST/platform-core/docs | http://localhost:8095/docs |
+| Inference | https://YOUR-GATEWAY-HOST/inference/docs | http://localhost:8090/docs |
 
 ReDoc is available at the same URLs with `/redoc` in place of `/docs`.
 
@@ -297,11 +297,11 @@ ReDoc is available at the same URLs with `/redoc` in place of `/docs`.
 
 Raw OpenAPI 3.x JSON per service:
 
-| Service | Spec — Sandbox | Spec — Local |
+| Service | Spec — Hosted | Spec — Local |
 |---|---|---|
-| Auth | https://sandbox.ai4inclusion.org/auth/openapi.json | http://localhost:8081/openapi.json |
-| Platform Core | https://sandbox.ai4inclusion.org/platform-core/openapi.json | http://localhost:8095/openapi.json |
-| Inference | https://sandbox.ai4inclusion.org/inference/openapi.json | http://localhost:8090/openapi.json |
+| Auth | https://YOUR-GATEWAY-HOST/auth/openapi.json | http://localhost:8081/openapi.json |
+| Platform Core | https://YOUR-GATEWAY-HOST/platform-core/openapi.json | http://localhost:8095/openapi.json |
+| Inference | https://YOUR-GATEWAY-HOST/inference/openapi.json | http://localhost:8090/openapi.json |
 
 All inference tasks (NMT, ASR, TTS, NER, OCR, transliteration, language/audio-language detection,
 speaker/language diarization) live under the **Inference** service: unified `POST /api/v1/inference`
