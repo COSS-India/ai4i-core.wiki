@@ -1,6 +1,6 @@
 # AI4I Orchestrate
 
-**Open-source control layer for operating sovereign, multi-tenant Language AI infrastructure**
+**Digital Public Good control layer for operating sovereign Language AI infrastructure at scale**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![GitHub Issues](https://img.shields.io/github/issues/COSS-India/ai4i-core)](https://github.com/COSS-India/ai4i-core/issues)
