@@ -7,8 +7,9 @@
 [![GitHub Stars](https://img.shields.io/github/stars/COSS-India/ai4i-core)](https://github.com/COSS-India/ai4i-core/stargazers)
 [![GitHub Release](https://img.shields.io/github/v/release/COSS-India/ai4i-core)](https://github.com/COSS-India/ai4i-core/releases)
 
-> A self-hostable reference implementation, not a hosted service — governments, states, and
-> large organizations can deploy, operate, and extend it on their own infrastructure.
+> AI4I Orchestrate is a Digital Public Good that enables governments, states, and large
+> organizations to set up and operate sovereign Language AI systems reliably and at scale,
+> supporting multilingual NLP and LLM capabilities.
 
 ---
 
