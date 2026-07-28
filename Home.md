@@ -74,6 +74,8 @@ services across multiple institutions:
   publish/unpublish lifecycle are built in.
 - **Multi-Tenant Governance** — secure logical isolation of institutions, applications, and
   configurations, with per-tenant data scoping and full tenant lifecycle management.
+- **Authentication** — OAuth2 / JWT sign-in for users; the auth service issues and validates the
+  bearer tokens that every downstream service trusts.
 - **API Key Management** — issue, scope, and revoke API keys per tenant, with named keys and
   role/permission scoping.
 - **Access Control (RBAC)** — role-based authorization across all endpoints (roles scoped to
