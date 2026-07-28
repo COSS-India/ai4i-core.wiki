@@ -67,9 +67,10 @@ Alembic database migrations for every service schema, a shared Python library
 AI4I Orchestrate provides a single operational layer for publishing, governing, and consuming AI
 services across multiple institutions:
 
-- **Service Management** — providers publish AI services once into a central model & service
-  registry; applications discover and consume them through a uniform API. Endpoint validation and
-  a publish/unpublish lifecycle are built in.
+- **Service Management** — providers register and version models, then publish AI services (a
+  model exposed at an endpoint) into a central model & service registry; applications discover and
+  consume them through a uniform API. Model versioning and lifecycle, endpoint validation, and a
+  publish/unpublish lifecycle are built in.
 - **Multi-Tenant Governance** — secure logical isolation of institutions, applications, and
   configurations, with per-tenant data scoping and full tenant lifecycle management.
 - **API Key Management** — issue, scope, and revoke API keys per tenant, with named keys and
@@ -83,6 +84,9 @@ services across multiple institutions:
   endpoint.
 - **Service Health & Observability** — Prometheus metrics, structured logs, and OpenTelemetry
   traces for operational visibility across services and tenants.
+- **Management Console (Web UI)** — a reference web client (Next.js / React / TypeScript) that
+  serves as the operator and tenant console: manage tenants, API keys, models, and services, run
+  try-it inference for every task, and view usage & spend dashboards, logs, and traces.
 
 ## Relevance to Sustainable Development
 
