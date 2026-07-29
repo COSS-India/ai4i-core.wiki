@@ -116,12 +116,9 @@ production; a Next.js dev-server proxy in local development), sharing a PostgreS
 plane. Inference trace spans flow out on a separate observability lane so they never touch the
 business-data path.
 
-![Architecture overview](https://raw.githubusercontent.com/COSS-India/ai4i-core/master/docs/images/architecture.png)
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/c84989f3-ceab-4a65-bbe3-de8e59fe25f1" />
 
-> **Solid** arrows = request / business-data path; **dotted** = cache and the telemetry lane.
-> Every external request is authorized at the gateway via auth-service `/auth/validate`
-> (forward-auth), which returns identity headers (`X-User-ID`, `X-Tenant-ID`) that the
-> downstream service trusts.
+
 
 Full diagrams (system, request sequence, telemetry lane) and code references:
 **[docs/architecture/00-overview.md](https://github.com/COSS-India/ai4i-core/blob/master/docs/architecture/00-overview.md)**.
