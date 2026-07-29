@@ -83,8 +83,8 @@ services across multiple institutions:
 - **Pay-Per-Use Metering & Billing** — per-request metering of every AI call, with tiers, quotas,
   budgets, and usage/spend dashboards; tier entitlement is enforced at inference time.
 - **Multilingual Inference** — NMT, ASR, TTS, NER, OCR, transliteration, language & speaker
-  diarization, and language detection across Indic languages, plus an OpenAI-compatible LLM chat
-  endpoint.
+  diarization, and language & audio-language detection across Indic languages, plus an
+  OpenAI-compatible LLM chat endpoint.
 - **Service Health & Observability** — Prometheus metrics, structured logs, and OpenTelemetry
   traces for operational visibility across services and tenants.
 - **Traceability** — end-to-end request tracing linking a request from Institution/Application
