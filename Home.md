@@ -128,8 +128,9 @@ Full diagrams (system, request sequence, telemetry lane) and code references:
 
 ## Core Services
 
-The AI/ML capabilities (NMT, ASR, TTS, NER, OCR, …) are **consolidated into a single
-`inference-service`**, not separate per-modality services.
+The AI/ML capabilities (NMT, ASR, TTS, NER, OCR, transliteration, language detection,
+audio-language detection, speaker diarization, language diarization, and an OpenAI-compatible LLM
+chat) are **consolidated into a single `inference-service`**, not separate per-modality services.
 
 | Service | Port | Database | Purpose | Docs |
 |---|---|---|---|---|
