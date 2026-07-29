@@ -323,12 +323,204 @@ service is required to run the platform.
 
 ## Monitoring & Observability
 
-- **Metrics** — every service exposes Prometheus metrics, visualized in Grafana.
-- **Logs** — structured JSON logs, shipped by Fluent Bit to OpenSearch.
-- **Traces** — inference-service emits OpenTelemetry spans; they flow Kafka → Fluent Bit →
-  OpenSearch `traces-*`, queried through platform-core's `/telemetry/traces/search`.
-- **Usage & spend** — per-tenant, per-service metering is recorded by the Pay-Per-Use pipeline
-  and surfaced in usage/spend dashboards.
+### 1. 📊 Observability & Governance
+
+AI4I Orchestrate provides **enterprise-grade observability** across the complete Language AI inference lifecycle. Every request flowing through the platform is **measurable, traceable, auditable, and cost-attributable**, enabling platform operators, model providers, and tenants to monitor system health, investigate failures, optimize performance, and govern AI usage at scale.
+
+
+### 2. 📈 Metrics & Performance Monitoring
+
+Gain real-time visibility into the operational health of every AI service.
+
+Every inference service automatically exposes **Prometheus-compatible metrics**, enabling deep operational insights without additional instrumentation. These metrics are aggregated and visualized through **Grafana dashboards**, providing platform operators with a comprehensive view of system performance.
+
+#### Key Capabilities
+
+- 📊 Real-time monitoring of all AI services
+- ⚡ Request throughput and Queries Per Second (QPS)
+- ⏱️ End-to-end inference latency (P50, P95, P99)
+- 🚀 Model execution time and response distribution
+- ❌ Error rates and failure analysis
+- 💾 CPU, Memory, and GPU utilization
+- 🔥 GPU memory consumption and utilization
+- 📦 Request queue depth and worker utilization
+- 📉 Service availability and SLA monitoring
+- 🚨 Alerting for threshold breaches and anomalies
+
+#### Benefits
+
+- Detect performance degradation before users are impacted.
+- Optimize infrastructure utilization.
+- Identify bottlenecks across inference pipelines.
+- Support capacity planning and auto-scaling decisions.
+- Improve platform reliability and operational efficiency.
+
+
+### 3. 📝 Centralized Structured Logging
+
+Every component within AI4I Orchestrate produces **structured JSON logs**, enabling consistent debugging and operational analytics across distributed services.
+
+Logs are automatically collected using **Fluent Bit** and indexed into **OpenSearch**, making them searchable within seconds.
+
+#### Logged Information
+
+- Request metadata
+- Tenant information
+- Selected AI model
+- Model routing decisions
+- Processing duration
+- Error stack traces
+- Retry attempts
+- Token statistics
+- Authentication and authorization events
+- Service lifecycle events
+- Infrastructure health events
+
+#### Logging Pipeline
+
+```text
+Inference Services
+        │
+Structured JSON Logs
+        │
+    Fluent Bit
+        │
+    OpenSearch
+        │
+ Dashboards / Search APIs
+```
+
+#### Benefits
+
+- Rapid production troubleshooting
+- Centralized search across all services
+- Correlation with traces and metrics
+- Long-term audit and compliance support
+- Simplified debugging of distributed microservices
+
+
+### 4. 🔍 Distributed Tracing
+
+AI4I Orchestrate provides **end-to-end distributed tracing** across the complete inference pipeline.
+
+Every request generates an **OpenTelemetry Trace**, allowing operators to understand exactly how a request traversed the platform—from API Gateway to Model Router, Policy Engine, AI services, and downstream dependencies.
+
+Tracing data flows through Kafka and Fluent Bit before being indexed into **OpenSearch**. Platform APIs expose trace search capabilities for operational dashboards and debugging tools.
+
+#### Trace Pipeline
+
+```text
+Inference Service
+      │
+OpenTelemetry Spans
+      │
+Kafka
+      │
+Fluent Bit
+      │
+OpenSearch (traces-*)
+      │
+platform-core
+/telemetry/traces/search
+```
+
+#### Trace Information
+
+- Complete request lifecycle
+- Service-to-service call graph
+- Individual span durations
+- Network latency
+- Model execution time
+- External dependency latency
+- Error propagation
+- Retry chains
+- Parent-child span relationships
+
+#### Benefits
+
+- End-to-end request visibility
+- Root cause analysis in seconds
+- Performance bottleneck identification
+- Distributed debugging across microservices
+- Faster incident resolution
+
+
+### 5. 💰 Usage & Spend Analytics
+
+Every inference request is automatically metered through the **Pay-Per-Use Pipeline**, providing accurate usage accounting and cost attribution.
+
+Organizations can monitor AI consumption across tenants, applications, models, and services using interactive dashboards.
+
+#### Metered Dimensions
+
+- Tenant-wise usage
+- Service-wise usage
+- Model-wise usage
+- API request count
+- Input tokens
+- Output tokens
+- Character count
+- Audio duration
+- Image requests
+- Compute consumption
+- Estimated infrastructure cost
+- Billable units
+
+#### Dashboard Capabilities
+
+- 📊 Usage trends
+- 💵 Spend analytics
+- 📈 Daily and monthly consumption
+- 🏢 Tenant-wise billing reports
+- 🤖 Model popularity
+- 📦 Service utilization
+- 🎯 Cost allocation by project
+- ⚠️ Quota monitoring
+- 🚨 Budget threshold alerts
+
+#### Benefits
+
+- Transparent AI cost visibility
+- Accurate chargeback and showback
+- Budget forecasting
+- Tenant-level governance
+- Resource optimization
+- Enterprise billing and financial reporting
+
+
+### 6. 🔗 Unified Observability Experience
+
+Rather than treating **metrics**, **logs**, **traces**, and **billing** as isolated systems, AI4I Orchestrate correlates them into a **single operational view**.
+
+For any inference request, operators can seamlessly navigate between every operational artifact associated with that request.
+
+```text
+Inference Request
+        │
+        ├── Metrics
+        ├── Logs
+        ├── Traces
+        ├── Usage
+        ├── Spend
+        ├── Tenant Information
+        └── Model Information
+```
+
+This unified observability model dramatically reduces the time required to investigate incidents, optimize AI workloads, and ensure reliable platform operations.
+
+
+### ✨ Highlights
+
+| Capability | Description |
+|------------|-------------|
+| 📈 **Metrics** | Real-time Prometheus metrics with Grafana dashboards for performance, availability, and infrastructure monitoring. |
+| 📝 **Structured Logging** | Centralized JSON logging through Fluent Bit and OpenSearch for rapid debugging and operational analytics. |
+| 🔍 **Distributed Tracing** | OpenTelemetry-based tracing across every microservice for complete request visibility and root cause analysis. |
+| 💰 **Usage & Spend Analytics** | Fine-grained tenant, service, and model-level metering with cost attribution and interactive dashboards. |
+| 🚨 **Operational Alerts** | Configurable alerts for latency, failures, infrastructure health, quotas, and budget thresholds. |
+| 🔗 **Unified Observability** | Correlates metrics, logs, traces, usage, and billing into a single operational experience. |
+
+
 
 ## Releases & Versioning
 
