@@ -375,6 +375,3 @@ Bodo (brx), Dogri (doi), Gujarati (gu), Hindi (hi), Kannada (kn), Kashmiri (ks),
 Maithili (mai), Malayalam (ml), Manipuri (mni), Marathi (mr), Nepali (ne), Odia (or), Punjabi (pa),
 Sanskrit (sa), Santali (sat), Sindhi (sd), Tamil (ta), Telugu (te), Urdu (ur) — plus **English
 (en)** and further Indic languages (e.g. Bhojpuri, Awadhi, Magahi, Marwari, Tulu, Khasi, Garo, Mizo).
-
-For exactly which languages a given service supports, check that service's `languages` field in the
-service catalog.
