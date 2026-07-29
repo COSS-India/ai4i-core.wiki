@@ -367,14 +367,14 @@ All services return consistent error responses:
 
 Language support is **per model/service** — each registered service declares the languages it
 handles (its `languages` field), so there is no single set supported by *every* service. The
-platform accepts **English plus Indic (Indian) language codes**; other languages (e.g. French,
-German, Chinese) are not supported and are rejected when a model is registered.
+platform is oriented around **English and Indic (Indian) languages**; for exactly which languages a
+given service supports, check that service's `languages` field in the service catalog.
 
-Scheduled (8th Schedule) languages accepted: Assamese (as), Bengali (bn), Bodo (brx), Dogri (doi),
-Gujarati (gu), Hindi (hi), Kannada (kn), Kashmiri (ks), Konkani (kok), Maithili (mai),
-Malayalam (ml), Manipuri (mni), Marathi (mr), Nepali (ne), Odia (or), Punjabi (pa), Sanskrit (sa),
-Santali (sat), Sindhi (sd), Tamil (ta), Telugu (te), Urdu (ur) — plus **English (en)** and further
-Indic languages (e.g. Bhojpuri, Awadhi, Magahi, Marwari, Tulu, Khasi, Garo, Mizo).
+Indic languages covered include the 22 scheduled languages — Assamese (as), Bengali (bn),
+Bodo (brx), Dogri (doi), Gujarati (gu), Hindi (hi), Kannada (kn), Kashmiri (ks), Konkani (kok),
+Maithili (mai), Malayalam (ml), Manipuri (mni), Marathi (mr), Nepali (ne), Odia (or), Punjabi (pa),
+Sanskrit (sa), Santali (sat), Sindhi (sd), Tamil (ta), Telugu (te), Urdu (ur) — plus **English
+(en)** and further Indic languages (e.g. Bhojpuri, Awadhi, Magahi, Marwari, Tulu, Khasi, Garo, Mizo).
 
 For exactly which languages a given service supports, check that service's `languages` field in the
 service catalog.
