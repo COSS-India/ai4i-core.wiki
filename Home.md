@@ -63,6 +63,9 @@ services and the reference frontend, Docker Compose definitions for local infras
 Alembic database migrations for every service schema, a shared Python library
 (`libs/ai4i_core`), and code-anchored architecture documentation.
 
+<img width="1536" height="800" alt="image" src="https://github.com/user-attachments/assets/d68cb488-297d-41ed-91bf-002ea1446024" />
+
+
 ## Features
 
 AI4I Orchestrate provides a single operational layer for publishing, governing, and consuming AI
@@ -116,7 +119,7 @@ production; a Next.js dev-server proxy in local development), sharing a PostgreS
 plane. Inference trace spans flow out on a separate observability lane so they never touch the
 business-data path.
 
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/c84989f3-ceab-4a65-bbe3-de8e59fe25f1" />
+<img width="1536" height="800" alt="image" src="https://github.com/user-attachments/assets/c84989f3-ceab-4a65-bbe3-de8e59fe25f1" />
 
 
 
