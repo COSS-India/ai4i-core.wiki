@@ -239,6 +239,8 @@ Full walkthrough, including Windows/WSL2 setup:
 | Code of Conduct | [CODE_OF_CONDUCT.MD](https://github.com/COSS-India/ai4i-core/blob/master/CODE_OF_CONDUCT.MD) |
 | Release process & versioning | [RELEASE.md](https://github.com/COSS-India/ai4i-core/blob/master/RELEASE.md) |
 | Change history | [CHANGELOG.md](https://github.com/COSS-India/ai4i-core/blob/master/CHANGELOG.md) |
+| Onboarding Guide - Adopter | [ONBOARDING-ADOPTER-GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/release-2.6/docs/onboarding%20guide/ONBOARDING-ADOPTER-GUIDE.md) |
+| Onboarding Guide - Institution | [ONBOARDING-INSTITUTION-GUIDE.md](https://github.com/COSS-India/ai4i-core/blob/release-2.6/docs/onboarding%20guide/ONBOARDING-INSTITUTION-GUIDE.md) |
 
 ## Data Privacy, Security & Do-No-Harm
 
