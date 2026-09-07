@@ -64,7 +64,7 @@ Alembic database migrations for every service schema, a shared Python library
 (`libs/ai4i_core`), and code-anchored architecture documentation.
 
 <!--<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/9e7d1135-0fc1-4956-a1a5-15d6f5e0ee19" /> -->
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/11964deb-1b3e-448d-9e5e-f28efb1826c0" />
+<img width="1536" height="800" alt="image" src="https://github.com/user-attachments/assets/11964deb-1b3e-448d-9e5e-f28efb1826c0" />
 
 
 ## Features
@@ -120,7 +120,7 @@ production; a Next.js dev-server proxy in local development), sharing a PostgreS
 plane. Inference trace spans flow out on a separate observability lane so they never touch the
 business-data path.
 
-<img width="1000" height="1000" alt="image" src="https://github.com/user-attachments/assets/c84989f3-ceab-4a65-bbe3-de8e59fe25f1" />
+<img width="1536" height="800" alt="image" src="https://github.com/user-attachments/assets/c84989f3-ceab-4a65-bbe3-de8e59fe25f1" />
 
 
 
